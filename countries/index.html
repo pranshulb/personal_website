@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+  <title>countries — pranshul's cafe</title>
+  <style>
+    /* ================================================================
+       /countries — the countries i've been to.
+
+       A world map in the paper's colours, every country he has been to
+       washed in rose and painted in one after another when the map comes
+       into view, each with a ring like the home page's water; and below
+       it a passport, a page per continent, with a stamp for each country.
+
+       The list is PLACES at the top of the script. A country is named by
+       its three-letter code; `when`, `cities` and `note` are his own
+       words, or left empty — never filled in for him.
+
+       Map: d3-geo (Equal Earth) over world-atlas's 1:50m borders, vendored
+       at /countries/world.json; the country table (names, continents,
+       where tiny countries are) is generated from the world-countries
+       package and inlined. Zoom: drag, pinch or ⌘/ctrl-scroll, the +/−
+       buttons, or a click on a country, its stamp or a continent.
+       ================================================================ */
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'EB Garamond', Georgia, serif;
+      min-height: 100vh;
+      color: #3a2f2f;
+      background: #faf5ef;
+      overflow-x: hidden;
+      line-height: 1.7;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 5rem 1.5rem 0;
+      position: relative;
+      z-index: 2;
+    }
+    h1 { font-size: 1.8rem; font-weight: 400; letter-spacing: 0.02em; margin-bottom: 0.2rem; }
+    .tally { font-size: 1.02rem; color: #8a7462; margin-bottom: 1.6rem; min-height: 1.7em; }
+    .tally b { font-weight: 400; color: #c47a7a; }
+
+    .epigraph {
+      position: absolute; top: 1.5rem; right: 1.5rem;
+      font-size: 0.85rem; color: #c4a0a0; letter-spacing: 0.03em; z-index: 10;
+    }
+
+    /* ---------------- the map ---------------- */
+    .atlas { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; position: relative; z-index: 2; }
+    .map-wrap {
+      position: relative;
+      border-radius: 14px;
+      background: #f4ede3;
+      box-shadow: inset 0 0 0 1px rgba(180, 150, 120, 0.18), 0 1px 2px rgba(58, 47, 47, 0.04), 0 10px 30px -18px rgba(58, 47, 47, 0.22);
+      overflow: hidden;
+    }
+    #map { display: block; width: 100%; height: auto; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+    #map:active { cursor: grabbing; }
+    .map-wrap.loading::after {
+      content: 'unfolding the map…';
+      position: absolute; inset: 0; display: grid; place-items: center;
+      color: #b8a090; font-size: 0.95rem;
+    }
+
+    .sphere { fill: #f1e9dd; }
+    .graticule { fill: none; stroke: #e3d5c3; stroke-width: 0.6; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+    .country { fill: #e7dccd; transition: fill 0.25s ease; }
+    .country.visited { fill: #e7dccd; }
+    .country.visited.painted { fill: #ecb4b2; transition: fill 0.9s ease; }
+    .borders { fill: none; stroke: #d2c1ad; stroke-width: 0.5; vector-effect: non-scaling-stroke; pointer-events: none; }
+    .coast { fill: none; stroke: #bfa891; stroke-width: 0.7; vector-effect: non-scaling-stroke; pointer-events: none; }
+    .edges path { fill: none; stroke: #c47a7a; stroke-width: 0.9; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity 0.9s ease; pointer-events: none; }
+    .edges path.painted { opacity: 0.85; }
+    /* the wash: rose that bleeds a little at its edges, like watercolour.
+       A filter is redrawn whenever the map moves, so it is off while it does. */
+    .washed { filter: url(#wash); }
+    #map.moving .washed { filter: none; }
+    .hl { fill: rgba(58, 47, 47, 0.06); stroke: #6a5545; stroke-width: 1.3; vector-effect: non-scaling-stroke; pointer-events: none; }
+    .hl.visited { fill: rgba(196, 122, 122, 0.22); stroke: #a6545e; }
+    .sel { fill: none; stroke: #a6545e; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; stroke-dasharray: 5 3; }
+
+    /* tiny countries get a dot, or nobody would ever find them */
+    .dot { fill: #c47a7a; stroke: #faf5ef; stroke-width: 1.5; cursor: pointer; opacity: 0; transition: opacity 0.6s ease; }
+    .dot.painted { opacity: 1; }
+    .ring { fill: none; stroke: #c47a7a; stroke-width: 1.4; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: ring 1.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
+    .ring.late { stroke-width: 0.9; animation-delay: 0.18s; opacity: 0; }
+    @keyframes ring { 0% { transform: scale(0.2); opacity: 0.9; } 100% { transform: scale(5); opacity: 0; } }
+
+    .map-tools { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .map-tools button, .chip, .card button {
+      font: inherit; color: #6a5545; background: rgba(250, 245, 239, 0.92); cursor: pointer;
+      border: 1px solid #dccab6; border-radius: 999px; transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .map-tools button { width: 34px; height: 34px; font-size: 1.1rem; line-height: 1; display: grid; place-items: center; box-shadow: 0 2px 6px -3px rgba(58, 47, 47, 0.3); }
+    .map-tools button.whole { font-size: 0.95rem; }
+    @media (hover: hover) {
+      .map-tools button:hover, .chip:hover, .card button:hover { color: #c47a7a; border-color: #c47a7a; }
+    }
+    .map-tools button:focus-visible, .chip:focus-visible, .card button:focus-visible, .stamp:focus-visible { outline: 2px solid #c47a7a; outline-offset: 2px; }
+
+    .hint {
+      position: absolute; left: 50%; bottom: 14px; translate: -50% 0;
+      background: rgba(58, 47, 47, 0.78); color: #faf5ef; font-size: 0.85rem;
+      padding: 0.3rem 0.85rem; border-radius: 999px; pointer-events: none;
+      opacity: 0; transition: opacity 0.3s ease;
+    }
+    .hint.show { opacity: 1; }
+
+    .tip {
+      position: absolute; left: 0; top: 0; pointer-events: none; z-index: 5;
+      background: #fffdf9; border-radius: 10px; padding: 0.45rem 0.8rem 0.5rem;
+      box-shadow: 0 1px 2px rgba(58, 47, 47, 0.08), 0 8px 24px -10px rgba(58, 47, 47, 0.35);
+      font-size: 0.92rem; line-height: 1.35; white-space: nowrap; max-width: 260px;
+      opacity: 0; transition: opacity 0.15s ease;
+    }
+    .tip.show { opacity: 1; }
+    .tip .nm { font-family: 'Princess Sofia', cursive !important; font-size: 1.25rem; color: #3a2f2f; }
+    .tip .sub { color: #a08a78; font-size: 0.85rem; white-space: normal; }
+    .tip .no { color: #b8a090; }
+
+    /* continents: how many in each, and a way to fly there */
+    .continents { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 1rem 0 0; }
+    .chip { font-size: 0.9rem; padding: 0.2rem 0.8rem; }
+    .chip b { font-weight: 400; color: #c47a7a; margin-left: 0.25rem; }
+    .chip.on { border-color: #c47a7a; color: #c47a7a; background: rgba(196, 122, 122, 0.08); }
+
+    /* the country you picked */
+    .card {
+      margin-top: 1rem; padding: 0.9rem 1.1rem 1rem; border-radius: 12px; background: #fffdf9;
+      box-shadow: 0 1px 2px rgba(58, 47, 47, 0.05), 0 10px 26px -16px rgba(58, 47, 47, 0.3);
+      display: flex; align-items: flex-start; gap: 1rem;
+      transition: opacity 0.25s ease, translate 0.25s ease;
+    }
+    .card[hidden] { display: none; }
+    .card .txt { flex: 1; min-width: 0; }
+    .card .nm { font-family: 'Princess Sofia', cursive !important; font-size: 1.7rem; line-height: 1.2; }
+    .card .meta { color: #a08a78; font-size: 0.92rem; }
+    .card .cities { margin-top: 0.3rem; }
+    .card .note { margin-top: 0.3rem; color: #6a5545; font-style: italic; }
+    .card .not { color: #b8a090; margin-top: 0.2rem; }
+    .card button { font-size: 0.85rem; padding: 0.15rem 0.7rem; white-space: nowrap; }
+    .card .mini { width: 74px; flex: none; }
+
+    /* ---------------- the passport ---------------- */
+    .passport { max-width: 1100px; margin: 3.2rem auto 0; padding: 0 1.5rem 5rem; position: relative; z-index: 2; }
+    .passport > h2, .page h2 { font-family: 'Princess Sofia', cursive !important; font-weight: 400; }
+    .passport > h2 { font-size: 1.6rem; margin-bottom: 0.1rem; }
+    .passport > .lede { color: #a08a78; font-size: 0.95rem; margin-bottom: 1.4rem; }
+    .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 1.4rem; }
+    .page {
+      position: relative; border-radius: 6px 14px 14px 6px; padding: 1rem 1.1rem 1.3rem 1.4rem;
+      background:
+        repeating-linear-gradient(to bottom, transparent 0 27px, rgba(196, 160, 130, 0.11) 27px 28px),
+        linear-gradient(to right, rgba(58, 47, 47, 0.05), rgba(58, 47, 47, 0) 18px),
+        #fcf8f1;
+      box-shadow: inset 0 0 0 1px rgba(180, 150, 120, 0.2), 0 1px 2px rgba(58, 47, 47, 0.04), 0 14px 30px -22px rgba(58, 47, 47, 0.35);
+    }
+    .page h2 { font-size: 1.35rem; line-height: 1.3; display: flex; align-items: baseline; gap: 0.5rem; }
+    .page h2 small { font-family: 'Unkempt', cursive; font-size: 0.85rem; color: #b8a090; }
+    .page .folio { position: absolute; right: 1rem; bottom: 0.45rem; font-size: 0.75rem; color: #c9b5a2; }
+    .stamps { display: flex; flex-wrap: wrap; align-items: center; padding: 0.4rem 0 0 0.2rem; }
+
+    .stamp {
+      --r: 0deg; --dy: 0px; --c: #b5566a;
+      width: 132px; margin: 0.15rem -0.55rem 0.15rem 0; translate: 0 var(--dy); rotate: var(--r);
+      cursor: pointer; color: var(--c); background: none; border: 0; padding: 0; font: inherit;
+      mix-blend-mode: multiply; position: relative;
+      transition: rotate 0.35s cubic-bezier(0.3, 0.7, 0.3, 1), scale 0.35s cubic-bezier(0.3, 0.7, 0.3, 1), translate 0.35s ease;
+    }
+    .stamp svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .stamp text { fill: currentColor; font-family: 'Unkempt', cursive; text-transform: uppercase; }
+    @media (hover: hover) {
+      .stamp:hover { rotate: calc(var(--r) * 0.3); scale: 1.06; translate: 0 calc(var(--dy) - 3px); z-index: 3; }
+    }
+    .stamp.on { rotate: 0deg; scale: 1.08; z-index: 4; }
+    .stamp.on::after { content: ''; position: absolute; inset: 6% 6%; border-radius: 50%; box-shadow: 0 0 0 2px rgba(196, 122, 122, 0.25), 0 0 26px 6px rgba(196, 122, 122, 0.18); pointer-events: none; }
+    /* stamped down as the page comes into view */
+    .js .stamp.wait { opacity: 0; scale: 1.5; }
+    .stamp.thunk { animation: thunk 0.42s cubic-bezier(0.3, 0, 0.3, 1) both; }
+    @keyframes thunk {
+      0% { opacity: 0; scale: 1.55; }
+      60% { opacity: 1; scale: 0.94; }
+      100% { opacity: 1; scale: 1; }
+    }
+
+    .empty { color: #b8a090; font-size: 1rem; padding: 1rem 0; }
+
+    @media (max-width: 640px) {
+      .container { padding: 4.5rem 1.2rem 0; }
+      h1 { font-size: 1.5rem; }
+      .atlas, .passport { padding-left: 0.75rem; padding-right: 0.75rem; }
+      .map-wrap { border-radius: 10px; }
+      .map-tools { right: 6px; bottom: 6px; gap: 4px; }
+      .map-tools button { width: 30px; height: 30px; }
+      .stamp { width: 108px; }
+      .card .mini { width: 58px; }
+      .epigraph { position: relative; top: auto; right: auto; text-align: center; padding: 1rem 1.2rem 0; font-size: 0.8rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .stamp.thunk { animation: none; }
+      .ring { display: none; }
+    }
+
+    /* the home page's paper grain */
+    .grain { position: fixed; top: -50%; left: -50%; width: 200%; height: 200%; pointer-events: none; z-index: 8; opacity: 0.12; }
+  </style>
+  <script defer src="https://analytics.pranshul.cafe/script.js" data-website-id="fd5100ed-c3c1-4ee0-a84c-9cdf3feaaf1f"></script>
+
+<style id="enola-font-override">
+  body, body *{font-family:'Unkempt',cursive !important;}
+  body h1, body h1 *, body .title{font-family:'Princess Sofia',cursive !important;font-weight:400 !important;font-size:2.2rem !important;}
+</style>
+<!-- shared by the café pages (fonts, page changes, arrivals, back link): see /cafe.css -->
+<link rel="preload" href="/fonts/unkempt-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/princess-sofia-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/cafe.css">
+<script defer src="/cafe.js"></script>
+<script>
+  // pictures with class "fade-in" wait for this before they fade in (cafe.css, part 4)
+  document.documentElement.classList.add('js');
+  ['load', 'error'].forEach(function (t) { document.addEventListener(t, function (e) { var i = e.target; if (i && i.tagName === 'IMG') i.classList.add('loaded'); }, true); });
+</script>
+<script type="speculationrules">
+{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": ["/api/*", "/login", "/pdfs*", "/typeshit*", "/london-events*", "/bookmarks*", "/monica*", "/location-tool*", "/community/admin*"]}}]}, "eagerness": "moderate"}]}
+</script>
+</head>
+<body>
+
+<p class="epigraph"><em>cherry blossoms fall at 5 centimeters per second.</em></p>
+
+<div class="container">
+  <a href="/" class="back-link"><span class="arr">←</span> back</a>
+  <h1 class="arrive-soft">countries i've been to</h1>
+  <p class="tally arrive" style="--i:1" id="tally" aria-live="polite"></p>
+</div>
+
+<section class="atlas arrive" style="--i:2" aria-label="the map">
+  <div class="map-wrap loading" id="mapWrap">
+    <svg id="map" role="img" aria-labelledby="mapTitle"><title id="mapTitle">a map of the world with the countries i've been to coloured in</title></svg>
+    <div class="map-tools">
+      <button type="button" id="zin" aria-label="zoom in">+</button>
+      <button type="button" id="zout" aria-label="zoom out">−</button>
+      <button type="button" id="zall" class="whole" aria-label="the whole world"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><ellipse cx="10" cy="10" rx="3.4" ry="7.5"/><path d="M2.8 7.5h14.4M2.8 12.5h14.4"/></svg></button>
+    </div>
+    <div class="hint" id="hint"></div>
+    <div class="tip" id="tip" role="tooltip"></div>
+  </div>
+  <div class="continents" id="continents"></div>
+  <div class="card" id="card" hidden aria-live="polite"></div>
+</section>
+
+<section class="passport" id="passport" aria-label="the passport">
+  <h2 class="arrive-soft">the passport</h2>
+  <p class="lede arrive" style="--i:1">a stamp for every country — tap one to find it on the map.</p>
+  <div class="pages" id="pages"></div>
+</section>
+
+<svg class="grain" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <filter id="noise">
+    <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="3" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#noise)"/>
+</svg>
+
+<!-- the wash on the map, and the wear on the stamps -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="wash" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="3" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.55 1.1" result="ga"/>
+      <feComposite in="d" in2="ga" operator="in"/>
+    </filter>
+    <filter id="wear" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 2.05" result="holes"/>
+      <feComposite in="SourceGraphic" in2="holes" operator="in" result="worn"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="1" seed="4" result="w"/>
+      <feDisplacementMap in="worn" in2="w" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+(() => {
+  /* ================================================================
+     THE LIST. One line per country, in the order he went if he likes
+     (the map paints them in that order). `code` is the country's
+     three-letter code (JPN, GBR, USA… see COUNTRY_TABLE below). The rest
+     are his own words or empty: `when` (a year, or "2019, 2023"),
+     `cities`, `note`. Never fill them in for him. `name` overrides how
+     the country is written, if he says it differently.
+     ================================================================ */
+  const PLACES = [
+    { code: 'IND', when: '', cities: '', note: '' },   // india
+    { code: 'GBR', when: '', cities: '', note: '' },   // united kingdom
+    { code: 'CHE', when: '', cities: '', note: '' },   // switzerland
+    { code: 'AUT', when: '', cities: '', note: '' },   // austria
+    { code: 'DEU', when: '', cities: '', note: '' },   // germany
+    { code: 'NLD', when: '', cities: '', note: '' },   // netherlands
+    { code: 'USA', when: '', cities: '', note: '' },   // united states
+    { code: 'IDN', when: '', cities: '', note: '' },   // indonesia
+    { code: 'TWN', when: '', cities: '', note: '' },   // taiwan
+    { code: 'MYS', when: '', cities: '', note: '' },   // malaysia
+    { code: 'THA', when: '', cities: '', note: '' },   // thailand
+  ];
+
+  /* Every country and territory: code|numeric code|name|continent|lat|lng|area km²|UN member.
+     Generated from the world-countries package (mledoze, v5.1.0). */
+  const COUNTRY_TABLE = `
+ABW|533|aruba|na|12.5|-69.97|180|0
+AFG|004|afghanistan|as|33|65|652230|1
+AGO|024|angola|af|-12.5|18.5|1.2467e+06|1
+AIA|660|anguilla|na|18.25|-63.17|91|0
+ALA|248|åland islands|eu|60.12|19.9|1580|0
+ALB|008|albania|eu|41|20|28748|1
+AND|020|andorra|eu|42.5|1.5|468|1
+ARE|784|united arab emirates|as|24|54|83600|1
+ARG|032|argentina|sa|-34|-64|2.7804e+06|1
+ARM|051|armenia|as|40|45|29743|1
+ASM|016|american samoa|oc|-14.33|-170|199|0
+ATA|010|antarctica|an|-90|0|1.4e+07|0
+ATF|260|french southern and antarctic lands|an|-49.25|69.17|7747|0
+ATG|028|antigua and barbuda|na|17.05|-61.8|442|1
+AUS|036|australia|oc|-27|133|7.69202e+06|1
+AUT|040|austria|eu|47.33|13.33|83871|1
+AZE|031|azerbaijan|as|40.5|47.5|86600|1
+BDI|108|burundi|af|-3.5|30|27834|1
+BEL|056|belgium|eu|50.83|4|30528|1
+BEN|204|benin|af|9.5|2.25|112622|1
+BES|535|caribbean netherlands|na|12.18|-68.25|328|0
+BFA|854|burkina faso|af|13|-2|272967|1
+BGD|050|bangladesh|as|24|90|147570|1
+BGR|100|bulgaria|eu|43|25|110879|1
+BHR|048|bahrain|as|26|50.55|765|1
+BHS|044|bahamas|na|24.25|-76|13943|1
+BIH|070|bosnia and herzegovina|eu|44|18|51209|1
+BLM|652|saint barthélemy|na|18.5|-63.42|21|0
+BLR|112|belarus|eu|53|28|207600|1
+BLZ|084|belize|na|17.25|-88.75|22966|1
+BMU|060|bermuda|na|32.33|-64.75|54|0
+BOL|068|bolivia|sa|-17|-65|1.09858e+06|1
+BRA|076|brazil|sa|-10|-55|8.51577e+06|1
+BRB|052|barbados|na|13.17|-59.53|430|1
+BRN|096|brunei|as|4.5|114.67|5765|1
+BTN|064|bhutan|as|27.5|90.5|38394|1
+BVT|074|bouvet island|an|-54.43|3.4|49|0
+BWA|072|botswana|af|-22|24|582000|1
+CAF|140|central african republic|af|7|21|622984|1
+CAN|124|canada|na|60|-95|9.98467e+06|1
+CCK|166|cocos (keeling) islands|oc|-12.5|96.83|14|0
+CHE|756|switzerland|eu|47|8|41284|1
+CHL|152|chile|sa|-30|-71|756102|1
+CHN|156|china|as|35|105|9.70696e+06|1
+CIV|384|ivory coast|af|8|-5|322463|1
+CMR|120|cameroon|af|6|12|475442|1
+COD|180|dr congo|af|0|25|2.34486e+06|1
+COG|178|republic of the congo|af|-1|15|342000|1
+COK|184|cook islands|oc|-21.23|-159.77|236|0
+COL|170|colombia|sa|4|-72|1.14175e+06|1
+COM|174|comoros|af|-12.17|44.25|1862|1
+CPV|132|cape verde|af|16|-24|4033|1
+CRI|188|costa rica|na|10|-84|51100|1
+CUB|192|cuba|na|21.5|-80|109884|1
+CUW|531|curaçao|na|12.12|-68.93|444|0
+CXR|162|christmas island|oc|-10.5|105.67|135|0
+CYM|136|cayman islands|na|19.5|-80.5|264|0
+CYP|196|cyprus|eu|35|33|9251|1
+CZE|203|czechia|eu|49.75|15.5|78865|1
+DEU|276|germany|eu|51|9|357114|1
+DJI|262|djibouti|af|11.5|43|23200|1
+DMA|212|dominica|na|15.42|-61.33|751|1
+DNK|208|denmark|eu|56|10|43094|1
+DOM|214|dominican republic|na|19|-70.67|48671|1
+DZA|012|algeria|af|28|3|2.38174e+06|1
+ECU|218|ecuador|sa|-2|-77.5|276841|1
+EGY|818|egypt|af|27|30|1.00245e+06|1
+ERI|232|eritrea|af|15|39|117600|1
+ESH|732|western sahara|af|24.5|-13|266000|0
+ESP|724|spain|eu|40|-4|505992|1
+EST|233|estonia|eu|59|26|45227|1
+ETH|231|ethiopia|af|8|38|1.1043e+06|1
+FIN|246|finland|eu|64|26|338424|1
+FJI|242|fiji|oc|-18|175|18272|1
+FLK|238|falkland islands|sa|-51.75|-59|12173|0
+FRA|250|france|eu|46|2|551695|1
+FRO|234|faroe islands|eu|62|-7|1393|0
+FSM|583|micronesia|oc|6.92|158.25|702|1
+GAB|266|gabon|af|-1|11.75|267668|1
+GBR|826|united kingdom|eu|54|-2|242900|1
+GEO|268|georgia|as|42|43.5|69700|1
+GGY|831|guernsey|eu|49.47|-2.58|78|0
+GHA|288|ghana|af|8|-2|238533|1
+GIB|292|gibraltar|eu|36.13|-5.35|6|0
+GIN|324|guinea|af|11|-10|245857|1
+GLP|312|guadeloupe|na|16.25|-61.58|1628|0
+GMB|270|gambia|af|13.47|-16.57|10689|1
+GNB|624|guinea-bissau|af|12|-15|36125|1
+GNQ|226|equatorial guinea|af|2|10|28051|1
+GRC|300|greece|eu|39|22|131990|1
+GRD|308|grenada|na|12.12|-61.67|344|1
+GRL|304|greenland|na|72|-40|2.16609e+06|0
+GTM|320|guatemala|na|15.5|-90.25|108889|1
+GUF|254|french guiana|sa|4|-53|83534|0
+GUM|316|guam|oc|13.47|144.78|549|0
+GUY|328|guyana|sa|5|-59|214969|1
+HKG|344|hong kong|as|22.27|114.19|1104|0
+HMD|334|heard island and mcdonald islands|an|-53.1|72.52|412|0
+HND|340|honduras|na|15|-86.5|112492|1
+HRV|191|croatia|eu|45.17|15.5|56594|1
+HTI|332|haiti|na|19|-72.42|27750|1
+HUN|348|hungary|eu|47|20|93028|1
+IDN|360|indonesia|as|-5|120|1.90457e+06|1
+IMN|833|isle of man|eu|54.25|-4.5|572|0
+IND|356|india|as|20|77|3.28759e+06|1
+IOT|086|british indian ocean territory|af|-6|71.5|60|0
+IRL|372|ireland|eu|53|-8|70273|1
+IRN|364|iran|as|32|53|1.6482e+06|1
+IRQ|368|iraq|as|33|44|438317|1
+ISL|352|iceland|eu|65|-18|103000|1
+ISR|376|israel|as|31.47|35.13|20770|1
+ITA|380|italy|eu|42.83|12.83|301336|1
+JAM|388|jamaica|na|18.25|-77.5|10991|1
+JEY|832|jersey|eu|49.25|-2.17|116|0
+JOR|400|jordan|as|31|36|89342|1
+JPN|392|japan|as|36|138|377930|1
+KAZ|398|kazakhstan|as|48|68|2.7249e+06|1
+KEN|404|kenya|af|1|38|580367|1
+KGZ|417|kyrgyzstan|as|41|75|199951|1
+KHM|116|cambodia|as|13|105|181035|1
+KIR|296|kiribati|oc|1.42|173|811|1
+KNA|659|saint kitts and nevis|na|17.33|-62.75|261|1
+KOR|410|south korea|as|37|127.5|100210|1
+KWT|414|kuwait|as|29.5|45.75|17818|1
+LAO|418|laos|as|18|105|236800|1
+LBN|422|lebanon|as|33.83|35.83|10452|1
+LBR|430|liberia|af|6.5|-9.5|111369|1
+LBY|434|libya|af|25|17|1.75954e+06|1
+LCA|662|saint lucia|na|13.88|-60.97|616|1
+LIE|438|liechtenstein|eu|47.27|9.53|160|1
+LKA|144|sri lanka|as|7|81|65610|1
+LSO|426|lesotho|af|-29.5|28.5|30355|1
+LTU|440|lithuania|eu|56|24|65300|1
+LUX|442|luxembourg|eu|49.75|6.17|2586|1
+LVA|428|latvia|eu|57|25|64559|1
+MAC|446|macau|as|22.17|113.55|30|0
+MAF|663|saint martin|na|18.08|-63.95|53|0
+MAR|504|morocco|af|32|-5|446550|1
+MCO|492|monaco|eu|43.73|7.4|2.02|1
+MDA|498|moldova|eu|47|29|33846|1
+MDG|450|madagascar|af|-20|47|587041|1
+MDV|462|maldives|as|3.25|73|300|1
+MEX|484|mexico|na|23|-102|1.96438e+06|1
+MHL|584|marshall islands|oc|9|168|181|1
+MKD|807|north macedonia|eu|41.83|22|25713|1
+MLI|466|mali|af|17|-4|1.24019e+06|1
+MLT|470|malta|eu|35.83|14.58|316|1
+MMR|104|myanmar|as|22|98|676578|1
+MNE|499|montenegro|eu|42.5|19.3|13812|1
+MNG|496|mongolia|as|46|105|1.56411e+06|1
+MNP|580|northern mariana islands|oc|15.2|145.75|464|0
+MOZ|508|mozambique|af|-18.25|35|801590|1
+MRT|478|mauritania|af|20|-12|1.0307e+06|1
+MSR|500|montserrat|na|16.75|-62.2|102|0
+MTQ|474|martinique|na|14.67|-61|1128|0
+MUS|480|mauritius|af|-20.28|57.55|2040|1
+MWI|454|malawi|af|-13.5|34|118484|1
+MYS|458|malaysia|as|2.5|112.5|330803|1
+MYT|175|mayotte|af|-12.83|45.17|374|0
+NAM|516|namibia|af|-22|17|825615|1
+NCL|540|new caledonia|oc|-21.5|165.5|18575|0
+NER|562|niger|af|16|8|1.267e+06|1
+NFK|574|norfolk island|oc|-29.03|167.95|36|0
+NGA|566|nigeria|af|10|8|923768|1
+NIC|558|nicaragua|na|13|-85|130373|1
+NIU|570|niue|oc|-19.03|-169.87|260|0
+NLD|528|netherlands|eu|52.5|5.75|41850|1
+NOR|578|norway|eu|62|10|323802|1
+NPL|524|nepal|as|28|84|147181|1
+NRU|520|nauru|oc|-0.53|166.92|21|1
+NZL|554|new zealand|oc|-41|174|270467|1
+OMN|512|oman|as|21|57|309500|1
+PAK|586|pakistan|as|30|70|881912|1
+PAN|591|panama|na|9|-80|75417|1
+PCN|612|pitcairn islands|oc|-25.07|-130.1|47|0
+PER|604|peru|sa|-10|-76|1.28522e+06|1
+PHL|608|philippines|as|13|122|342353|1
+PLW|585|palau|oc|7.5|134.5|459|1
+PNG|598|papua new guinea|oc|-6|147|462840|1
+POL|616|poland|eu|52|20|312679|1
+PRI|630|puerto rico|na|18.25|-66.5|8870|0
+PRK|408|north korea|as|40|127|120538|1
+PRT|620|portugal|eu|39.5|-8|92090|1
+PRY|600|paraguay|sa|-23|-58|406752|1
+PSE|275|palestine|as|31.9|35.2|6220|0
+PYF|258|french polynesia|oc|-15|-140|4167|0
+QAT|634|qatar|as|25.5|51.25|11586|1
+REU|638|réunion|af|-21.15|55.5|2511|0
+ROU|642|romania|eu|46|25|238391|1
+RUS|643|russia|eu|60|100|1.70982e+07|1
+RWA|646|rwanda|af|-2|30|26338|1
+SAU|682|saudi arabia|as|25|45|2.14969e+06|1
+SDN|729|sudan|af|15|30|1.88607e+06|1
+SEN|686|senegal|af|14|-14|196722|1
+SGP|702|singapore|as|1.37|103.8|710|1
+SGS|239|south georgia|an|-54.5|-37|3903|0
+SHN|654|saint helena, ascension and tristan da cunha|af|-15.95|-5.72|394|0
+SJM|744|svalbard and jan mayen|eu|78|20|-1|0
+SLB|090|solomon islands|oc|-8|159|28896|1
+SLE|694|sierra leone|af|8.5|-11.5|71740|1
+SLV|222|el salvador|na|13.83|-88.92|21041|1
+SMR|674|san marino|eu|43.77|12.42|61|1
+SOM|706|somalia|af|10|49|637657|1
+SPM|666|saint pierre and miquelon|na|46.83|-56.33|242|0
+SRB|688|serbia|eu|44|21|88361|1
+SSD|728|south sudan|af|7|30|619745|1
+STP|678|são tomé and príncipe|af|1|7|964|1
+SUR|740|suriname|sa|4|-56|163820|1
+SVK|703|slovakia|eu|48.67|19.5|49037|1
+SVN|705|slovenia|eu|46.12|14.82|20273|1
+SWE|752|sweden|eu|62|15|450295|1
+SWZ|748|eswatini|af|-26.5|31.5|17364|1
+SXM|534|sint maarten|na|18.03|-63.05|34|0
+SYC|690|seychelles|af|-4.58|55.67|452|1
+SYR|760|syria|as|35|38|185180|1
+TCA|796|turks and caicos islands|na|21.75|-71.58|948|0
+TCD|148|chad|af|15|19|1.284e+06|1
+TGO|768|togo|af|8|1.17|56785|1
+THA|764|thailand|as|15|100|513120|1
+TJK|762|tajikistan|as|39|71|143100|1
+TKL|772|tokelau|oc|-9|-172|12|0
+TKM|795|turkmenistan|as|40|60|488100|1
+TLS|626|timor-leste|as|-8.83|125.92|14874|1
+TON|776|tonga|oc|-20|-175|747|1
+TTO|780|trinidad and tobago|na|11|-61|5130|1
+TUN|788|tunisia|af|34|9|163610|1
+TUR|792|turkey|as|39|35|783562|1
+TUV|798|tuvalu|oc|-8|178|26|1
+TWN|158|taiwan|as|23.5|121|36193|0
+TZA|834|tanzania|af|-6|35|945087|1
+UGA|800|uganda|af|1|32|241550|1
+UKR|804|ukraine|eu|49|32|603500|1
+UMI|581|united states minor outlying islands|na|19.3|166.63|34.2|0
+UNK||kosovo|eu|42.67|21.17|10908|0
+URY|858|uruguay|sa|-33|-56|181034|1
+USA|840|united states|na|38|-97|9.37261e+06|1
+UZB|860|uzbekistan|as|41|64|447400|1
+VAT|336|vatican city|eu|41.9|12.45|0.44|1
+VCT|670|saint vincent and the grenadines|na|13.25|-61.2|389|1
+VEN|862|venezuela|sa|8|-66|916445|1
+VGB|092|british virgin islands|na|18.43|-64.62|151|0
+VIR|850|united states virgin islands|na|18.35|-64.93|347|0
+VNM|704|vietnam|as|16.17|107.83|331212|1
+VUT|548|vanuatu|oc|-16|167|12189|1
+WLF|876|wallis and futuna|oc|-13.3|-176.2|142|0
+WSM|882|samoa|oc|-13.58|-172.33|2842|1
+YEM|887|yemen|as|15|48|527968|1
+ZAF|710|south africa|af|-29|24|1.22104e+06|1
+ZMB|894|zambia|af|-15|30|752612|1
+ZWE|716|zimbabwe|af|-20|30|390757|1`;
+
+  const CONTINENTS = { as: 'asia', eu: 'europe', af: 'africa', na: 'north america', sa: 'south america', oc: 'oceania', an: 'antarctica' };
+  const CONT_ORDER = ['as', 'eu', 'na', 'sa', 'af', 'oc', 'an'];
+  const WORLD = 195;   // the UN's 193 members and its two observers
+  const INK = ['#b5566a', '#4c6a92', '#5b7b57', '#7a5677', '#8c5f3f', '#a0524a'];
+
+  const byCode = new Map(), byNum = new Map(), byName = new Map();
+  for (const line of COUNTRY_TABLE.trim().split('\n')) {
+    const [code, num, name, cont, lat, lng, area, un] = line.split('|');
+    const c = { code, num, name, cont, lat: +lat, lng: +lng, area: +area, un: un === '1' };
+    byCode.set(code, c); if (num) byNum.set(num, c); byName.set(name, c);
+  }
+
+  const raw = PLACES;
+  // one entry per country, in the given order, with its table row
+  const seen = new Set(), places = [];
+  for (const p of raw) {
+    const c = byCode.get(String(p.code || '').toUpperCase());
+    if (!c) { console.warn('countries: no such code', p.code); continue; }
+    if (seen.has(c.code)) continue;
+    seen.add(c.code);
+    places.push(Object.assign({}, c, { name: (p.name || c.name).toLowerCase(), when: p.when || '', cities: p.cities || '', note: p.note || '', order: places.length }));
+  }
+  const visited = new Map(places.map(p => [p.code, p]));
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canHover = matchMedia('(hover: hover)').matches;
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const hash = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
+
+  /* ---------------- the tally ---------------- */
+  const conts = [...new Set(places.map(p => p.cont))].sort((a, b) => CONT_ORDER.indexOf(a) - CONT_ORDER.indexOf(b));
+  const counted = places.filter(p => p.un || ['PSE', 'VAT'].includes(p.code)).length;
+  const tally = document.getElementById('tally');
+  if (!places.length) tally.textContent = 'the list is on its way.';
+  else tally.innerHTML = `<b>${places.length}</b> ${places.length === 1 ? 'country' : 'countries'}, <b>${conts.length}</b> ${conts.length === 1 ? 'continent' : 'continents'}` +
+    (counted ? ` — about ${Math.max(1, Math.round(counted / WORLD * 100))}% of the world's ${WORLD}` : '') + '.';
+
+  /* ---------------- the passport ---------------- */
+  const pagesEl = document.getElementById('pages');
+  const stampEls = new Map();
+  const yearOf = p => { const m = /\d{4}/.exec(p.when); return m ? m[0] : ''; };
+  function stampSVG(p) {
+    const h = hash(p.code), shape = ['circle', 'rect', 'oval', 'octagon', 'circle', 'rect'][h % 6];
+    const nm = p.name.toUpperCase(), yr = yearOf(p);
+    const mid = yr ? `<text x="80" y="88" text-anchor="middle" font-size="24" letter-spacing="1">${esc(yr)}</text>` : `<text x="80" y="90" text-anchor="middle" font-size="22">✦</text>`;
+    const city = (p.cities.split(',')[0] || '').trim().toUpperCase();
+    const fit = (len, room, max) => Math.max(8.5, Math.min(max, room / Math.max(1, len) * 1.7));
+    const id = 'a' + p.code + (h % 997);
+    if (shape === 'circle') {
+      const fs = fit(nm.length, 205, 15);
+      return `<svg viewBox="0 0 160 160" aria-hidden="true"><g filter="url(#wear)">
+        <circle cx="80" cy="80" r="74" fill="none" stroke="currentColor" stroke-width="4"/>
+        <circle cx="80" cy="80" r="66" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        <circle cx="80" cy="80" r="38" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3"/>
+        <path id="${id}t" d="M 26 80 A 54 54 0 0 1 134 80" fill="none"/>
+        <path id="${id}b" d="M 30 82 A 50 50 0 0 0 130 82" fill="none"/>
+        <text data-room="118" font-size="${fs}" letter-spacing="${nm.length < 9 ? 3 : 1}"><textPath href="#${id}t" startOffset="50%" text-anchor="middle">${esc(nm)}</textPath></text>
+        <text font-size="9.5" letter-spacing="2.5"><textPath href="#${id}b" startOffset="50%" text-anchor="middle">${esc(city || CONTINENTS[p.cont].toUpperCase())}</textPath></text>
+        ${mid}</g></svg>`;
+    }
+    if (shape === 'oval') {
+      const fs = fit(nm.length, 150, 15);
+      return `<svg viewBox="0 0 160 120" aria-hidden="true"><g filter="url(#wear)">
+        <ellipse cx="80" cy="60" rx="74" ry="52" fill="none" stroke="currentColor" stroke-width="3.6"/>
+        <ellipse cx="80" cy="60" rx="66" ry="45" fill="none" stroke="currentColor" stroke-width="1.2"/>
+        <text data-room="96" x="80" y="44" text-anchor="middle" font-size="${fs}" letter-spacing="1.5">${esc(nm)}</text>
+        <line x1="34" y1="52" x2="126" y2="52" stroke="currentColor" stroke-width="1"/>
+        <text x="80" y="76" text-anchor="middle" font-size="${yr ? 21 : 18}">${esc(yr || '✈')}</text>
+        <text x="80" y="92" text-anchor="middle" font-size="8.5" letter-spacing="2.5">${esc(city || 'arrived')}</text></g></svg>`;
+    }
+    if (shape === 'octagon') {
+      const fs = fit(nm.length, 125, 14);
+      return `<svg viewBox="0 0 160 160" aria-hidden="true"><g filter="url(#wear)">
+        <polygon points="50,8 110,8 152,50 152,110 110,152 50,152 8,110 8,50" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linejoin="round"/>
+        <polygon points="54,18 106,18 142,54 142,106 106,142 54,142 18,106 18,54" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+        <text data-room="100" x="80" y="58" text-anchor="middle" font-size="${fs}" letter-spacing="1">${esc(nm)}</text>
+        <text x="80" y="${yr ? 96 : 98}" text-anchor="middle" font-size="${yr ? 26 : 24}">${esc(yr || '✦')}</text>
+        <text x="80" y="122" text-anchor="middle" font-size="8.5" letter-spacing="2.5">${esc(city || 'entry')}</text></g></svg>`;
+    }
+    const fs = fit(nm.length, 140, 15);
+    return `<svg viewBox="0 0 170 116" aria-hidden="true"><g filter="url(#wear)">
+      <rect x="5" y="5" width="160" height="106" rx="12" fill="none" stroke="currentColor" stroke-width="3.6"/>
+      <rect x="13" y="13" width="144" height="90" rx="7" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <text data-room="128" x="85" y="40" text-anchor="middle" font-size="${fs}" letter-spacing="1.5">${esc(nm)}</text>
+      <text x="85" y="72" text-anchor="middle" font-size="${yr ? 24 : 20}" letter-spacing="1">${esc(yr || '✈ ✦')}</text>
+      <text x="85" y="92" text-anchor="middle" font-size="8.5" letter-spacing="2.5">${esc(city || 'admitted')}</text></g></svg>`;
+  }
+  function buildPassport() {
+    if (!places.length) { pagesEl.innerHTML = '<p class="empty">no stamps yet — the pages are waiting.</p>'; return; }
+    let folio = 0;
+    for (const cont of conts) {
+      const mine = places.filter(p => p.cont === cont)
+        .sort((a, b) => (yearOf(a) || '9999').localeCompare(yearOf(b) || '9999') || a.order - b.order);
+      const page = document.createElement('article');
+      page.className = 'page';
+      page.innerHTML = `<h2>${esc(CONTINENTS[cont])} <small>${mine.length}</small></h2><div class="stamps" role="list"></div><span class="folio">${++folio}</span>`;
+      const row = page.querySelector('.stamps');
+      for (const p of mine) {
+        const h = hash(p.code);
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'stamp wait'; b.setAttribute('role', 'listitem');
+        b.setAttribute('aria-label', p.name + (p.when ? ', ' + p.when : '') + (p.cities ? ', ' + p.cities : ''));
+        b.style.setProperty('--r', ((h % 17) - 8) + 'deg');
+        b.style.setProperty('--dy', (((h >> 5) % 13) - 6) + 'px');
+        b.style.setProperty('--c', INK[(h >> 9) % INK.length]);
+        b.innerHTML = stampSVG(p);
+        b.addEventListener('click', () => select(p.code, { fromStamp: true }));
+        b.addEventListener('pointerenter', () => { if (canHover) highlight(p.code); });
+        b.addEventListener('pointerleave', () => { if (canHover) highlight(null); });
+        row.appendChild(b);
+        stampEls.set(p.code, b);
+      }
+      pagesEl.appendChild(page);
+    }
+    // stamped down, one after another, as each page comes into view
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        e.target.querySelectorAll('.stamp.wait').forEach((s, i) => {
+          setTimeout(() => { s.classList.remove('wait'); if (!reduced) s.classList.add('thunk'); }, reduced ? 0 : 120 + i * 110);
+        });
+      }
+    }, { threshold: 0.25 });
+    pagesEl.querySelectorAll('.page').forEach(pg => io.observe(pg));
+    fitStampText(pagesEl);
+  }
+  // A long name ("united kingdom") ran past its stamp's border. Once the
+  // fonts are in, any name wider than its stamp has room for is squeezed
+  // to fit, the way a stamp-maker would set it in condensed type.
+  function fitStampText(root) {
+    const go = () => root.querySelectorAll('text[data-room]').forEach(t => {
+      const room = +t.dataset.room, el = t.querySelector('textPath') || t;
+      el.removeAttribute('textLength');
+      if (t.getComputedTextLength() > room) { el.setAttribute('textLength', room); el.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+    });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+  }
+  buildPassport();
+
+  /* ---------------- the map ---------------- */
+  const wrap = document.getElementById('mapWrap'), svgEl = document.getElementById('map');
+  const tip = document.getElementById('tip'), hint = document.getElementById('hint'), card = document.getElementById('card');
+  const svg = d3.select(svgEl);
+  let W = 0, H = 0, projection, path, zoom, T = d3.zoomIdentity;
+  let features = [], featureOf = new Map(), focusOf = new Map();
+  let gWorld, gMarks, hlPath, selPath, painted = false, selected = null;
+
+  function codeOf(f) {
+    const c = byNum.get(f.id) || byName.get((f.properties.name || '').toLowerCase());
+    if (c) return c.code;
+    const n = f.properties.name;
+    // disputed ground (Northern Cyprus, Somaliland, the Siachen glacier) stays
+    // plain land rather than the map taking a side; Kosovo has its own code
+    return n === 'Kosovo' ? 'UNK' : null;
+  }
+  // In these borders France includes French Guiana, Réunion and the
+  // Antilles, and the Netherlands its Caribbean islands, so "been to
+  // France" painted part of South America. Pieces far from Europe become
+  // the territory nearest them (French Guiana, Réunion, Bonaire…).
+  function splitOverseas(list) {
+    const out = [], territories = [...byCode.values()].filter(c => !c.un);
+    for (const f of list) {
+      if (!['FRA', 'NLD'].includes(f.code) || f.geometry.type !== 'MultiPolygon') { out.push(f); continue; }
+      const home = [];
+      for (const coords of f.geometry.coordinates) {
+        const g = { type: 'Polygon', coordinates: coords }, [lng, lat] = d3.geoCentroid(g);
+        if (lng > -25 && lng < 40 && lat > 30) { home.push(coords); continue; }
+        let best = null, bd = Infinity;
+        for (const c of territories) { const d = d3.geoDistance([lng, lat], [c.lng, c.lat]); if (d < bd) { bd = d; best = c; } }
+        out.push({ type: 'Feature', id: best ? best.num : '', properties: { name: best ? best.name : '' }, geometry: g, code: best ? best.code : null });
+      }
+      out.push(Object.assign(f, { geometry: { type: 'MultiPolygon', coordinates: home } }));
+    }
+    return out;
+  }
+
+  // the part of a country to fly to: its biggest piece, so France is France
+  // and not France and French Guiana
+  function focusFeature(f) {
+    if (f.geometry.type !== 'MultiPolygon') return f;
+    let best = null, area = -1;
+    for (const coords of f.geometry.coordinates) {
+      const g = { type: 'Polygon', coordinates: coords }, a = d3.geoArea(g);
+      if (a > area) { area = a; best = g; }
+    }
+    return { type: 'Feature', geometry: best, properties: f.properties };
+  }
+
+  fetch('/countries/world.json').then(r => r.json()).then(topo => {
+    const all = topojson.feature(topo, topo.objects.countries).features.filter(f => f.id !== '010');   // no Antarctica
+    features = splitOverseas(all.map(f => Object.assign(f, { code: codeOf(f) })));
+    for (const f of features) if (f.code) {
+      // a country in pieces (Cyprus and Northern Cyprus) keeps its biggest
+      const prev = featureOf.get(f.code);
+      if (!prev || d3.geoArea(f) > d3.geoArea(prev)) featureOf.set(f.code, f);
+    }
+    build(topo);
+    wrap.classList.remove('loading');
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); setTimeout(paint, 250); } }, { threshold: 0.35 });
+    io.observe(wrap);
+  }).catch(err => {
+    console.error(err);
+    wrap.classList.remove('loading');
+    wrap.innerHTML = '<p class="empty" style="padding:2rem;text-align:center">the map didn\'t load — the passport below has everything.</p>';
+  });
+
+  function build(topo) {
+    W = wrap.clientWidth;
+    projection = d3.geoEqualEarth().rotate([-11, 0]);
+    projection.fitWidth(W, { type: 'Sphere' });
+    // the plate runs from the arctic to just below cape horn
+    const top = projection([0, 84])[1] - 6, bottom = projection([0, -57])[1] + 4;
+    H = Math.round(Math.max(bottom - top, W < 640 ? W * 0.62 : 0));
+    const [tx, ty] = projection.translate();
+    projection.translate([tx, ty - top + Math.max(0, (H - (bottom - top)) / 2)]);   // centred in a taller frame
+    path = d3.geoPath(projection);
+    svg.attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H);
+    svg.selectAll('g, path').remove();
+
+    gWorld = svg.append('g');
+    gWorld.append('path').attr('class', 'sphere').attr('d', path({ type: 'Sphere' }));
+    gWorld.append('path').attr('class', 'graticule').attr('d', path(d3.geoGraticule().step([30, 30])()));
+    const gLand = gWorld.append('g');
+    const gWash = gWorld.append('g').attr('class', 'washed');
+    gLand.selectAll('path').data(features.filter(f => !visited.has(f.code))).join('path')
+      .attr('class', 'country').attr('d', path);
+    gWash.selectAll('path').data(features.filter(f => visited.has(f.code))).join('path')
+      .attr('class', 'country visited').attr('d', path);
+    gWorld.append('path').attr('class', 'borders').attr('d', path(topojson.mesh(topo, topo.objects.countries, (a, b) => a !== b)));
+    gWorld.append('path').attr('class', 'coast').attr('d', path(topojson.mesh(topo, topo.objects.countries, (a, b) => a === b && a.id !== '010')));
+    const gEdges = gWorld.append('g').attr('class', 'edges');
+    gEdges.selectAll('path').data(features.filter(f => visited.has(f.code))).join('path').attr('d', path);
+    hlPath = gWorld.append('path').attr('class', 'hl').style('display', 'none');
+    selPath = gWorld.append('path').attr('class', 'sel').style('display', 'none');
+    gMarks = svg.append('g');
+
+    // tiny countries (or ones too small to draw at this scale) get a dot
+    for (const p of places) {
+      const f = featureOf.get(p.code);
+      let small = !f;
+      if (f) { const [[x0, y0], [x1, y1]] = path.bounds(focusFeature(f)); small = (x1 - x0) * (y1 - y0) < 60; }
+      const at = f && !small ? path.centroid(focusFeature(f)) : projection([p.lng, p.lat]);
+      p.at = at; p.small = small;
+    }
+    gMarks.selectAll('circle.dot').data(places.filter(p => p.small && p.at)).join('circle')
+      .attr('class', 'dot').attr('r', W < 640 ? 3.6 : 4.2);
+    placeMarks();
+    if (painted) paintNow();
+
+    // hover, tap
+    svg.on('pointermove', ev => {
+      if (ev.pointerType !== 'mouse') return;
+      const t = ev.target, d = t.__data__;
+      const code = d && (d.code || (d.small !== undefined ? d.code : null));
+      highlight(code || null);
+      if (code) showTip(code, ev); else hideTip();
+    }).on('pointerleave', () => { highlight(selected); hideTip(); })
+      .on('click', ev => {
+        const d = ev.target.__data__, code = d && d.code;
+        if (code) select(code); else select(null);
+      });
+
+    zoom = d3.zoom().scaleExtent([1, 14]).translateExtent([[0, 0], [W, H]])
+      .filter(ev => {
+        if (ev.type === 'wheel') { if (!(ev.ctrlKey || ev.metaKey)) { nudge(); return false; } return true; }
+        if (ev.type.startsWith('touch')) return ev.touches.length >= 2;
+        return !ev.button;
+      })
+      .on('start', () => svgEl.classList.add('moving'))
+      .on('zoom', ev => { T = ev.transform; gWorld.attr('transform', T); placeMarks(); hideTip(); })
+      .on('end', () => svgEl.classList.remove('moving'));
+    svg.call(zoom).style('touch-action', 'pan-y');
+    svg.call(zoom.transform, T);
+  }
+
+  function placeMarks() {
+    if (!gMarks) return;
+    gMarks.selectAll('circle.dot').attr('cx', p => T.applyX(p.at[0])).attr('cy', p => T.applyY(p.at[1]));
+  }
+
+  /* the countries paint in, in the order he went, each with a ring */
+  function paint() {
+    painted = true;
+    const list = places.filter(p => featureOf.has(p.code) || p.at);
+    const gap = reduced ? 0 : Math.max(70, Math.min(240, 2600 / Math.max(1, list.length)));
+    list.forEach((p, i) => setTimeout(() => paintOne(p), i * gap));
+    // then, if all of them fit in a corner of the world, fly there
+    setTimeout(() => {
+      if (selected || !list.length) return;
+      const b = boundsOf(list.map(p => p.code));
+      if (b && (b[1][0] - b[0][0]) < W * 0.5 && (b[1][1] - b[0][1]) < H * 0.6) flyTo(b, 1600, 4);
+    }, list.length * gap + 700);
+  }
+  function paintNow() { for (const p of places) paintOne(p, true); }
+  function paintOne(p, quiet) {
+    svg.selectAll('.visited, .edges path').filter(f => f && f.code === p.code).classed('painted', true);
+    gMarks.selectAll('circle.dot').filter(d => d.code === p.code).classed('painted', true);
+    if (quiet || reduced || !p.at) return;
+    const x = T.applyX(p.at[0]), y = T.applyY(p.at[1]);
+    for (const late of [false, true]) {
+      const r = gMarks.append('circle').attr('class', 'ring' + (late ? ' late' : '')).attr('cx', x).attr('cy', y).attr('r', 6);
+      r.on('animationend', () => r.remove());
+    }
+  }
+
+  function boundsOf(codes) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const code of codes) {
+      const f = featureOf.get(code), p = visited.get(code);
+      let b;
+      if (f && !(p && p.small)) b = path.bounds(focusFeature(f));
+      else if (p && p.at) b = [[p.at[0] - 8, p.at[1] - 8], [p.at[0] + 8, p.at[1] + 8]];
+      else continue;
+      x0 = Math.min(x0, b[0][0]); y0 = Math.min(y0, b[0][1]); x1 = Math.max(x1, b[1][0]); y1 = Math.max(y1, b[1][1]);
+    }
+    return x0 < Infinity ? [[x0, y0], [x1, y1]] : null;
+  }
+  function flyTo(b, dur, maxK) {
+    const [[x0, y0], [x1, y1]] = b;
+    const k = Math.max(1, Math.min(maxK || 8, 0.82 / Math.max((x1 - x0) / W, (y1 - y0) / H)));
+    const t = d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+    svg.transition().duration(reduced ? 0 : dur).ease(d3.easeCubicInOut).call(zoom.transform, t);
+  }
+
+  /* ---------------- hover, tooltip, selection ---------------- */
+  function highlight(code) {
+    if (!hlPath) return;
+    const f = code && featureOf.get(code), p = code && visited.get(code);
+    if (!f || (p && p.small)) { hlPath.style('display', 'none'); return; }
+    hlPath.attr('d', path(f)).classed('visited', !!p).style('display', null);
+  }
+  function describe(code) {
+    const p = visited.get(code), c = byCode.get(code);
+    return { p, name: p ? p.name : c ? c.name : '', cont: c ? CONTINENTS[c.cont] : '' };
+  }
+  function showTip(code, ev) {
+    const { p, name } = describe(code);
+    if (!name) return hideTip();
+    tip.innerHTML = `<div class="nm">${esc(name)}</div>` + (p
+      ? `<div class="sub">${esc([p.when, p.cities].filter(Boolean).join(' · ') || 'been here')}</div>`
+      : '<div class="sub no">not yet</div>');
+    const r = wrap.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+    let x = ev.clientX - r.left + 14, y = ev.clientY - r.top - th - 10;
+    if (x + tw > r.width - 6) x = ev.clientX - r.left - tw - 14;
+    if (y < 6) y = ev.clientY - r.top + 18;
+    tip.style.translate = `${x}px ${y}px`;
+    tip.classList.add('show');
+  }
+  function hideTip() { tip.classList.remove('show'); }
+
+  let hintTimer = 0;
+  function nudge() {
+    hint.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? 'pinch, or hold ⌘ and scroll, to zoom' : 'pinch, or hold ctrl and scroll, to zoom';
+    hint.classList.add('show');
+    clearTimeout(hintTimer); hintTimer = setTimeout(() => hint.classList.remove('show'), 1400);
+  }
+
+  function select(code, opts) {
+    opts = opts || {};
+    selected = code && byCode.has(code) ? code : null;
+    stampEls.forEach((el, k) => el.classList.toggle('on', k === selected));
+    if (!selected) {
+      card.hidden = true;
+      if (selPath) selPath.style('display', 'none');
+      highlight(null);
+      return;
+    }
+    const { p, name, cont } = describe(selected);
+    const f = featureOf.get(selected);
+    if (selPath) {
+      if (f && !(p && p.small)) selPath.attr('d', path(f)).style('display', null); else selPath.style('display', 'none');
+    }
+    card.innerHTML = (p ? `<div class="mini" style="color:${stampEls.get(selected).style.getPropertyValue('--c')}">${stampSVG(p)}</div>` : '') +
+      `<div class="txt"><div class="nm">${esc(name)}</div><div class="meta">${esc([cont, p && p.when].filter(Boolean).join(' · '))}</div>` +
+      (p ? (p.cities ? `<div class="cities">${esc(p.cities)}</div>` : '') + (p.note ? `<div class="note">${esc(p.note)}</div>` : '')
+         : '<div class="not">not yet.</div>') + '</div>' +
+      (p && !opts.fromStamp ? '<button type="button" data-stamp>its stamp ↓</button>' : '');
+    card.hidden = false;
+    fitStampText(card);
+    const btn = card.querySelector('[data-stamp]');
+    if (btn) btn.addEventListener('click', () => stampEls.get(selected).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }));
+    // fly there; from a stamp, bring the map into view first
+    const b = boundsOf([selected]);
+    const go = () => { if (b && zoom) flyTo(b, 1100, p && p.small ? 9 : 6); };
+    if (opts.fromStamp) {
+      const r = wrap.getBoundingClientRect();
+      if (r.bottom < 60 || r.top > innerHeight - 60) { wrap.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }); setTimeout(go, reduced ? 0 : 550); }
+      else go();
+    } else if (p) go();
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && selected) { select(null); flyTo([[0, 0], [W, H]], 900, 1); } });
+
+  /* ---------------- the continents ---------------- */
+  const chips = document.getElementById('continents');
+  for (const cont of conts) {
+    const n = places.filter(p => p.cont === cont).length;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip';
+    b.innerHTML = `${esc(CONTINENTS[cont])}<b>${n}</b>`;
+    b.addEventListener('click', () => {
+      const on = !b.classList.contains('on');
+      chips.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+      select(null);
+      if (on) { b.classList.add('on'); const bb = boundsOf(places.filter(p => p.cont === cont).map(p => p.code)); if (bb) flyTo(bb, 1200, 6); }
+      else flyTo([[0, 0], [W, H]], 1000, 1);
+    });
+    chips.appendChild(b);
+  }
+
+  /* ---------------- the buttons ---------------- */
+  document.getElementById('zin').addEventListener('click', () => zoom && svg.transition().duration(350).call(zoom.scaleBy, 1.8));
+  document.getElementById('zout').addEventListener('click', () => zoom && svg.transition().duration(350).call(zoom.scaleBy, 1 / 1.8));
+  document.getElementById('zall').addEventListener('click', () => { chips.querySelectorAll('.chip').forEach(c => c.classList.remove('on')); zoom && flyTo([[0, 0], [W, H]], 900, 1); });
+
+  // a new width redraws the map, keeping what's painted and selected
+  let lastW = 0, rt = 0;
+  addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => {
+      if (!features.length || Math.abs(wrap.clientWidth - lastW) < 2) return;
+      lastW = wrap.clientWidth; T = d3.zoomIdentity;
+      fetch('/countries/world.json').then(r => r.json()).then(topo => { build(topo); if (selected) select(selected, {}); });
+    }, 200);
+  });
+  setTimeout(() => { lastW = wrap.clientWidth; }, 0);
+
+  window.COUNTRIES = { places, select };
+})();
+</script>
+<script defer src="/petals.js"></script>
+
+</body>
+</html>

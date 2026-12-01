@@ -376,6 +376,22 @@ vercel.json                 routing, headers, proxies
   `<html data-petals-hush>` mid-turn so `petals.js` draws at half rate.
   It was built and tuned on the branch `claude/fervent-rubin-di4ve3` as
   `/page`, where the commit messages explain every choice.
+- **`/countries` is the countries he has been to** (`countries/index.html`,
+  December 2026, linked from nowhere and `noindex` for now): a world map
+  (d3-geo, Equal Earth, over world-atlas's 1:50m borders vendored at
+  `countries/world.json`) with his countries washed in rose and painted in
+  one by one with a ring, and below it a passport, a page per continent,
+  a stamp per country. The list is `PLACES` at the top of the script, by
+  three-letter code; `when`, `cities` and `note` are his words or empty,
+  never filled in for him (a year shows on the stamp, a city on its rim).
+  The country table (names, continents, where tiny countries are) is
+  inlined, generated from the world-countries package. France's and the
+  Netherlands' overseas pieces are split off as their own territories, or
+  "been to France" painted French Guiana; disputed ground (Northern
+  Cyprus, Somaliland, Siachen) stays plain land. Countries too small to
+  see get a dot. Zoom is drag, pinch or ⌘/ctrl-scroll — a plain scroll
+  scrolls the page, and one finger over the map on a phone too. Names too
+  long for their stamp are squeezed to fit once the fonts are in.
 - **The home page on phones** puts the words on the first screen and the
   tree on the second: a viewport of room below the words, the card and its
   blur gone as you scroll, the tree rising from a little low and faint to
