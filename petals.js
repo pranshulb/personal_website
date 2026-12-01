@@ -52,7 +52,11 @@
 
   function resize() {
     W = window.innerWidth; H = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // At most 1.5 canvas pixels per css pixel: the petals are soft and
+    // small, and at 2x a phone pushed a third more pixels through a
+    // full-screen canvas every frame for no visible gain (measured on a
+    // throttled phone profile: the page's idle work went from 44% to 27%).
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     isMobile = W < 900;
     cv.width = W * dpr; cv.height = H * dpr;
     cv.style.width = W + 'px'; cv.style.height = H + 'px';

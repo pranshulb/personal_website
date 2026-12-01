@@ -1600,6 +1600,11 @@
     requestAnimationFrame(function() {
       var shrink = window.scrollY > 260;
       if (shrink !== mapWrap.classList.contains('shrunk')) {
+        // the hand-drawn tremor is an SVG filter over the whole map: left on,
+        // it was worked out again on every frame of the map changing height,
+        // which made scrolling stutter on phones. Off while it changes; the
+        // map's 'idle' puts it back once it has settled at its new size.
+        mapWrap.classList.remove('settled');
         mapWrap.classList.toggle('shrunk', shrink);
         if (map) setTimeout(function() { map.resize(); }, 380);
       }
@@ -1614,11 +1619,15 @@
   // stick just under the map rather than behind it. Measured, not guessed,
   // because the map changes height as you scroll.
   var mapCol = document.querySelector('.map-col');
+  // Set on the list that uses it, not the whole page: it changes on every
+  // frame of the map shrinking, and set on <html> every element on the page
+  // was restyled each time.
+  var placesBox = document.getElementById('places-container');
   function syncMapHeight() {
     if (narrow.matches) {
-      document.documentElement.style.setProperty('--map-h', mapCol.offsetHeight + 'px');
+      placesBox.style.setProperty('--map-h', mapCol.offsetHeight + 'px');
     } else {
-      document.documentElement.style.removeProperty('--map-h');
+      placesBox.style.removeProperty('--map-h');
     }
   }
   if (window.ResizeObserver) new ResizeObserver(syncMapHeight).observe(mapCol);

@@ -129,8 +129,10 @@
     }
     .thing.in { opacity: 1; }
     /* each letter is its own box, so a ring passing under the word can lift
-       the letters one after another */
-    .thing .ch { display: inline-block; will-change: transform; }
+       the letters one after another. Not each its own layer (will-change):
+       that was a hundred-odd layers for the phone to put together every
+       frame, for letters that sit still nearly all the time. */
+    .thing .ch { display: inline-block; }
 
     /* The bubble is two layers behind the letters, both filling the
        padding so nothing moves when they change:
@@ -1071,7 +1073,12 @@
     }
   }
 
+  // With no rings on the water the canvas is cleared once and then left
+  // alone: clearing an empty full-screen canvas every frame still made the
+  // phone send all of its pixels to the screen again, sixty times a second.
+  let waterBare = false;
   function drawWater() {
+    if (!rings.length) { if (waterBare) return; waterBare = true; } else waterBare = false;
     const c = waterC;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, inkW, inkH);

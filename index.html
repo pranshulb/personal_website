@@ -445,11 +445,16 @@
     W = nw; H = nh;
     isMobile = W < 900;
     TREE_X = (isMobile ? 0.5 : 0.7) * W;
+    // The overlay (the falling petals) is soft and redrawn every frame, so
+    // it gets at most 1.5 canvas pixels per css pixel, like petals.js: on a
+    // phone that is half the pixels of 2x and looks the same.
+    const ovK = Math.min(dpr, 1.5);
     [bgEl, scEl, ovEl].forEach(el => {
-      el.width = W * dpr; el.height = H * dpr;
+      const k = el === ovEl ? ovK : dpr;
+      el.width = W * k; el.height = H * k;
       el.style.width = W + 'px'; el.style.height = H + 'px';
     });
-    [bgC, scC, ovC].forEach(c => c.setTransform(dpr, 0, 0, dpr, 0, 0));
+    [bgC, scC, ovC].forEach(c => { const k = c === ovC ? ovK : dpr; c.setTransform(k, 0, 0, k, 0, 0); });
     genTree(); drawBg(); drawScene();
     groundPetals = [];
   }

@@ -220,6 +220,20 @@ vercel.json                 routing, headers, proxies
   animations of transform/opacity, the trail is a pool of 40 dots each
   animated with `element.animate`, its position inside the keyframes.
   Measure before adding anything that draws every frame on every page.
+- **Phone lag** (December 2026, "ive seen it lag a bit on my phone at
+  times"). Full-screen canvases redrawn every frame are what phones pay
+  for, by the pixel. So: the falling petals (`petals.js`) and the home
+  page's petal overlay are drawn at most **1.5 canvas pixels per css
+  pixel**, not 2 (soft and small, no visible difference; measured on a
+  throttled phone profile, musings' idle work 44% → 27%, books 46% →
+  33%). The home tree and the garden's tree stay at 2x: their lines would
+  soften. On /things-i-like the water canvas is left alone when there are
+  no rings (it was cleared every frame), and the letters are no longer a
+  layer each (`will-change` on ~100 spans): its idle work 91% → 64%. On
+  /community the ink-wobble filter is dropped while the map changes
+  height on scroll, and `--map-h` is set on `#places-container`, not the
+  whole page. What can't be measured here (no GPU headless): the home
+  card's backdrop blur, the garden's painting, the map with real tiles.
 - **Company on the home page** (September 2026): other visitors show as a
   small rose firefly (a deep-rose dot with a pale hot centre in a 13px
   flickering haze; after compassfellowship.app's fireflies) with a trail
