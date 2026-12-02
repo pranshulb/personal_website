@@ -191,7 +191,7 @@
      guestbook!!", easy to miss; he chose this from fifteen mockups, and
      asked for the line to be just "guestbook"). The circle is an SVG in
      the link's own box, so the whole ring is part of what you press. */
-  .gb { position: relative; display: inline-block; padding: 0 3px; font-weight: 700; color: inherit; border-bottom: none !important; }
+  .gb { position: relative; display: inline-block; padding: 0 3px; font-weight: 700; color: inherit; }
   .gb-mark { position: absolute; left: -13px; top: -7px; width: calc(100% + 26px); height: calc(100% + 14px); overflow: visible; pointer-events: none; }
   .gb-mark path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; }
   .gb-mark .loop { stroke: currentColor; }
@@ -199,7 +199,21 @@
   .js .gb-mark path { stroke-dashoffset: 1; }
   .js .gb.drawn .gb-mark path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.9s cubic-bezier(0.45, 0.05, 0.35, 1); }
   .js .gb.drawn .gb-mark .over { transition-duration: 0.8s; transition-delay: 0.55s; }
-  @media (prefers-reduced-motion: reduce) { .js .gb-mark path { stroke-dashoffset: 0; transition: none !important; } }
+  /* It answers a hover, a keyboard focus or a press: the word and the rose
+     loop darken and the gold loop is gone over again, so it is plainly
+     something to press. It keeps the thin gold underline every other link
+     here has (left off at first, it was the one link without it). */
+  @keyframes gb-again { from { stroke-dashoffset: 1; } }
+  @media (hover: hover) {
+    .gb:hover { color: #a8525e; }
+    .gb:hover .gb-mark .loop { stroke-width: 2.5; }
+    .js .gb.drawn:hover .gb-mark .over { animation: gb-again 0.6s cubic-bezier(0.45, 0.05, 0.35, 1); }
+  }
+  .gb:focus-visible { color: #a8525e; outline: none; }
+  .gb:focus-visible .gb-mark .loop, .gb:active .gb-mark .loop { stroke-width: 2.5; }
+  .js .gb.drawn:focus-visible .gb-mark .over { animation: gb-again 0.6s cubic-bezier(0.45, 0.05, 0.35, 1); }
+  .gb:active { color: #8f4450; }
+  @media (prefers-reduced-motion: reduce) { .js .gb-mark path { stroke-dashoffset: 0; transition: none !important; animation: none !important; } }
 </style>
 <style id="enola-font-override">
   body, body *{font-family:'Unkempt',cursive !important;}

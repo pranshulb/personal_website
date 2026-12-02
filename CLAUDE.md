@@ -448,7 +448,10 @@ vercel.json                 routing, headers, proxies
   comes into view (`.gb`, December 2026; it was "also sign the
   guestbook!!", easy to miss, and he chose the double loop from fifteen
   mockups and asked for the line to be just "guestbook"; garden-home has
-  the same) and from "sign the visitors' book" under
+  the same). Asked "is it obvious it's a link?": not quite, so it keeps
+  the thin gold underline every other link has, and on hover, keyboard
+  focus or a press the word and rose loop darken and the gold loop is
+  gone over again (`gb-again`) and from "sign the visitors' book" under
   the title on `/garden`; `#visitors` on either opens it directly. All of
   it lives in `visitors/`: `book.js` adds its own page and stylesheet
   (`book.css`), so a page needs only `<script defer
