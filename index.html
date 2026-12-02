@@ -179,6 +179,22 @@
      "the tree is below", so there it sits at the top, above the title */
   @media (max-width: 900px) { .company { top: 1.4rem; bottom: auto; font-size: 0.74rem; } }
 </style>
+<style>
+  /* "guestbook", circled in pen: once in rose and once over it in gold,
+     drawn when it comes into view (December 2026: it was "also sign the
+     guestbook!!", easy to miss; he chose this from fifteen mockups, and
+     asked for the line to be just "guestbook"). The circle is an SVG in
+     the link's own box, so the whole ring is part of what you press. */
+  .gb { position: relative; display: inline-block; padding: 0 3px; font-weight: 700; color: inherit; border-bottom: none !important; }
+  .gb-mark { position: absolute; left: -13px; top: -7px; width: calc(100% + 26px); height: calc(100% + 14px); overflow: visible; pointer-events: none; }
+  .gb-mark path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; }
+  .gb-mark .loop { stroke: currentColor; }
+  .gb-mark .over { stroke: #d4a080; opacity: 0.9; }
+  .js .gb-mark path { stroke-dashoffset: 1; }
+  .js .gb.drawn .gb-mark path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.9s cubic-bezier(0.45, 0.05, 0.35, 1); }
+  .js .gb.drawn .gb-mark .over { transition-duration: 0.8s; transition-delay: 0.55s; }
+  @media (prefers-reduced-motion: reduce) { .js .gb-mark path { stroke-dashoffset: 0; transition: none !important; } }
+</style>
 <style id="enola-font-override">
   body, body *{font-family:'Unkempt',cursive !important;}
   body h1, body h1 *, body .title{font-family:'Princess Sofia',cursive !important;font-weight:400 !important;font-size:2.9rem !important;}
@@ -226,7 +242,7 @@
         <a href="https://www.instagram.com/pranshul.bohra/">instagram</a>
       </div>
       <p class="rose" style="margin-top: 2rem; font-size: 1.05rem; color: #c47a7a; font-style: italic;">please reach out if you think it'd be fun to chat:)</p>
-      <p class="rose" style="margin-top: -0.5rem; font-size: 1.05rem; color: #c47a7a; font-style: italic;">also <span style="font-weight: 700;"><a href="#visitors" style="color: inherit;">sign the guestbook</a>!!</span></p>
+      <p class="rose" style="margin-top: 0.35rem; font-size: 1.05rem; color: #c47a7a; font-style: italic;"><a class="gb" href="#visitors" aria-label="sign the guestbook">guestbook<svg class="gb-mark" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><path class="over" pathLength="1" transform="translate(2 2)" d="M16.8 4 C44.4 -3.2 96 0 114 9.6 C123 17.6 117 32 94.8 36 C64.8 40.8 25.2 39.2 9.6 31.2 C-1.2 24 2.4 10.4 19.2 4.8 C27.6 2.4 37.2 1.6 45.6 2.4"/><path class="loop" pathLength="1" d="M15.6 5.6 C43.2 -1.6 97.2 0.8 114.6 10.4 C123.6 18.4 117.6 32.8 96 36.8 C66 41.6 24 40 8.4 32 C-2.4 24.8 1.2 11.2 18 5.6 C26.4 3.2 36 2.4 44.4 3.2"/></svg></a></p>
       <p class="copy-hint copy-hint-desktop">press <kbd>C</kbd> to copy my email!</p>
       <p class="copy-hint-mobile" id="mobileCopy">tap here to copy my email!</p>
     </div>
@@ -1979,7 +1995,24 @@
   frame();
 })();
 </script>
-<!-- the visitors' book ("also sign the guestbook!!"): all of it is in visitors/ -->
+<!-- the visitors' book ("guestbook", circled): all of it is in visitors/ -->
+<script>
+  // the circle round "guestbook" draws itself once the word is on screen
+  // and has faded in (the words arrive over the first second and a half)
+  (function () {
+    var g = document.querySelector('.gb');
+    if (!g) return;
+    var draw = function () { g.classList.add('drawn'); };
+    if (!('IntersectionObserver' in window)) { draw(); return; }
+    var io = new IntersectionObserver(function (es) {
+      if (!es.some(function (e) { return e.isIntersecting; })) return;
+      io.disconnect();
+      setTimeout(draw, Math.max(250, 1400 - performance.now()));
+    }, { threshold: 0.9 });
+    io.observe(g);
+  })();
+</script>
+
 <script defer src="/visitors/book.js"></script>
 </body>
 </html>

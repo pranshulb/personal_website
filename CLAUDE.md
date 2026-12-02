@@ -442,9 +442,13 @@ vercel.json                 routing, headers, proxies
   Letterboxd, people and cited works to Wikipedia via `PEOPLE_LINKS` /
   `SOURCE_LINKS`); a new entry needs its `url`.
 - **The visitors' book** (September 2026; visitors see it as "guestbook", no
-  intro line — his call) opens from "also sign the
-  guestbook!!" under "please reach out…" on the home page (he wanted it
-  there, not as a line in the list) and from "sign the visitors' book" under
+  intro line — his call) opens from "guestbook" under "please reach
+  out…" on the home page (he wanted it there, not as a line in the list),
+  circled in pen: a rose loop, then a gold one over it, drawn as the word
+  comes into view (`.gb`, December 2026; it was "also sign the
+  guestbook!!", easy to miss, and he chose the double loop from fifteen
+  mockups and asked for the line to be just "guestbook"; garden-home has
+  the same) and from "sign the visitors' book" under
   the title on `/garden`; `#visitors` on either opens it directly. All of
   it lives in `visitors/`: `book.js` adds its own page and stylesheet
   (`book.css`), so a page needs only `<script defer
