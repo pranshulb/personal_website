@@ -380,18 +380,25 @@ vercel.json                 routing, headers, proxies
   December 2026, linked from nowhere and `noindex` for now): a world map
   (d3-geo, Equal Earth, over world-atlas's 1:50m borders vendored at
   `countries/world.json`) with his countries washed in rose and painted in
-  one by one with a ring, and below it a passport, a page per continent,
-  a stamp per country. The list is `PLACES` at the top of the script, by
-  three-letter code; `when`, `cities` and `note` are his words or empty,
-  never filled in for him (a year shows on the stamp, a city on its rim).
+  one by one with a ring, and below it the list, set like an atlas's
+  index: a column per continent (its heading flies the map there), a line
+  per country in alphabetical order with a small drawing of its shape, its
+  name and its latitude and longitude. A passport of stamps came first and
+  was "too tacky" (December 2026). The shapes are each country's main body
+  (pieces within 1500km of its biggest, so the USA without Alaska and
+  Hawaii, Indonesia with every island) on a projection centred on it. The
+  data is `PLACES` at the top of the script, by three-letter code; `when`,
+  `cities` and `note` are his words or empty, never filled in for him
+  (`when` and `cities` show under the name, all three on the card).
+  On a wide screen the card for a picked country floats in the map's
+  corner, so the list doesn't jump under the cursor.
   The country table (names, continents, where tiny countries are) is
   inlined, generated from the world-countries package. France's and the
   Netherlands' overseas pieces are split off as their own territories, or
   "been to France" painted French Guiana; disputed ground (Northern
   Cyprus, Somaliland, Siachen) stays plain land. Countries too small to
   see get a dot. Zoom is drag, pinch or ⌘/ctrl-scroll — a plain scroll
-  scrolls the page, and one finger over the map on a phone too. Names too
-  long for their stamp are squeezed to fit once the fonts are in.
+  scrolls the page, and one finger over the map on a phone too.
 - **The home page on phones** puts the words on the first screen and the
   tree on the second: a viewport of room below the words, the card and its
   blur gone as you scroll, the tree rising from a little low and faint to
