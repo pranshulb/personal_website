@@ -101,8 +101,9 @@ vercel.json                 routing, headers, proxies
   `/typewriter/writings` redirect. A new piece needs its slug added to
   both `:slug(...)` lists in `vercel.json` (the redirect and the rewrite).
 - **Typewriter variants**: several pages have a `-typed.html` twin routed at
-  `/typewriter/<page>`. If you add an entry to a list page, check whether its
-  twin needs the same entry.
+  `/typewriter/<page>`. They are a trial copy: don't add new entries to
+  them when a list page changes (his word, December 2026) — only the main
+  page gets the entry.
 - **Petals and grain come from the home page.** `index.html` draws its
   petals on a canvas (heart-shaped, the tree's pinks, tumbling, leaning
   with the pointer, catchable, settling on the title's letters).
