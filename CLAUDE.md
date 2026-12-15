@@ -359,6 +359,14 @@ vercel.json                 routing, headers, proxies
   starts, so a redraw is plain un-rotated copies. With those it matches the
   original page's frame time, including under 4x CPU throttling. Don't put
   a rotate or scale back into the per-frame draw.
+  The ink canvas is **not** `mix-blend-mode: multiply` any more (December
+  2026, "my pointer is lagging when i move it fast on this page"): the
+  blend made the browser composite the whole-screen canvas into the moving
+  words every frame, and the page ran at ~35 frames a second (books: 60),
+  so the firefly hopped. The prints are drawn in their colour already
+  multiplied by the paper (`buildStamp`), which looks identical on it
+  (compared pixel for pixel), and the page runs at ~57. Don't put the
+  blend back.
 - **Tuning panel** (`tune.js`). `things-i-like.html` and `index.html`
   open with a labelled block of every number and curve that shapes their
   motion (`MOTION`, `REVEAL`; curves are CSS cubic-bezier quadruples or a

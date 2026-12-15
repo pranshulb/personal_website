@@ -93,7 +93,12 @@
       width: 100%; height: 100%;
       pointer-events: none;
       z-index: 1;
-      mix-blend-mode: multiply;
+      /* no mix-blend-mode: multiply here. It made the browser blend this
+         whole-screen canvas into everything over it on every frame the
+         words moved, which halved the page's frame rate, and the pointer
+         hopped when moved fast (December 2026). The prints are drawn in
+         their colour already multiplied by the paper (buildStamp), which
+         looks the same on it. */
     }
     /* the water the words float on: rings drawn each frame, over the ink,
        under the words */
@@ -1346,7 +1351,11 @@
     x.scale(INK_SCALE, INK_SCALE);
     x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     if ('letterSpacing' in x) x.letterSpacing = cs.letterSpacing;
-    x.fillStyle = cs.color;
+    // the word's colour as it looks multiplied into the paper (#faf5ef), so
+    // the canvas needn't be blended with multiply (see #ink in the styles)
+    { const v = (cs.color.match(/[\d.]+/g) || [58, 47, 47]).map(Number);
+      x.fillStyle = `rgb(${Math.round(v[0] * 250 / 255)}, ${Math.round(v[1] * 245 / 255)}, ${Math.round(v[2] * 239 / 255)})`;
+      if (v.length > 3) x.globalAlpha = v[3]; }
     x.textBaseline = 'alphabetic';
     // the text sits inside the word's padding, the room kept for its bubble
     const px = (k) => parseFloat(cs[k]) || 0;
