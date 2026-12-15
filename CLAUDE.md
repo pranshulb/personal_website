@@ -76,7 +76,8 @@ vercel.json                 routing, headers, proxies
     phones (each page's own padding does it — check with a measurement if
     you touch a page's top). Except /things-i-like on laptops: its title
     sits at the very top, level with "← back" (his word, December 2026),
-    and the words may come up to 90px. On phones the epigraph sits top-right beside
+    a little below its top (28px; at 8px it was too high), and the
+    words may come up to 110px. On phones the epigraph sits top-right beside
     the pill. The home page's sky is the same paper, #faf5ef, as every
     other page (it was a cool white, so the paper changed colour between
     pages). The moon page keeps its darker paper.
