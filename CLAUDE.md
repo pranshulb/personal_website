@@ -832,6 +832,21 @@ if that fails too, the dots sit on plain paper and the page still works.
 `#map-wrap` gets `map-ready` when MapLibre is up and `map-ground` once the
 full style has drawn; the tests wait on those.
 
+Laid out (December 2026 debugging pass): on a laptop the map's column
+starts level with the title (`.page` is the grid there, `.layout` is
+`display: contents`); it used to start by the filters, so on opening the
+page most of the map was below the screen. One popup at a time: opening a
+place from the list closes the others (`closeOtherPopups`). Changing the
+order doesn't re-frame the map; only a filter does (`applyFilter`'s
+`refit`). On a phone the map sticks above the list and shrinks past
+`SHRINK_AT`, which moves everything under it up: `scrollToEntry` aims at
+where an entry will be after the shrink (it used to land under the map,
+name hidden), the zoom buttons sit top-right (the back link covered +),
+and after a dot is tapped the map waits until it has stopped changing
+height before easing the dot low in it, so the popup above it fits. An
+ease fixes the dot's pixel position when it starts, so one run during the
+shrink put the dot under the new bottom edge.
+
 It replaced Leaflet over raster OSM tiles (a road atlas muted by a CSS
 filter), which had replaced CARTO Voyager when CARTO started stamping "API
 KEY REQUIRED" on anonymous tiles. Anything the map loads must be allowed in
@@ -991,9 +1006,9 @@ submit control, not just a key handler.
   MapLibre is served from disk and the style and tiles are stubbed (see
   `test/README.md`).
 - `npm test -- "some words"` runs only tests whose name contains them.
-- In the sandbox (September 2026), `map: clicking a card opens its popup…`
-  fails on "dot stayed lit" — on the code from before the smooth-joins
-  change too, so it isn't that. Not yet investigated; the other 14 pass.
+- All 15 pass in the sandbox (December 2026), against the real network:
+  `PW_BROWSER=/opt/pw-browsers/chromium npm run test:pages`. Stop anything
+  else on port 4321 first; `test/server.mjs` listens there.
 
 **The most important lesson**: three separate bugs reached production because
 an earlier blob stub was more forgiving than the real service. `test/blob-stub.mjs`

@@ -271,7 +271,7 @@ test('map: narrow screen — sticky map, area heads sit below it', async () => {
   await p.waitForTimeout(600);
   await p.click('#sort-area');
   await p.waitForTimeout(400);
-  const mapH = await p.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--map-h')));
+  const mapH = await p.evaluate(() => parseFloat(getComputedStyle(document.getElementById('places-container')).getPropertyValue('--map-h')));
   assert.ok(mapH > 100, '--map-h not set: ' + mapH);
   await p.evaluate(() => window.scrollTo(0, 900));
   await p.waitForTimeout(700);

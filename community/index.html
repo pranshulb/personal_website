@@ -66,6 +66,26 @@
 
     .masthead { max-width: 30rem; }
 
+    /* On a laptop the map's column used to start below the title, by the
+       filters, and was a screen tall from there: on opening the page most of
+       the map was under the bottom of the screen, its dots crowded at the
+       edge (Pranshul's own screenshot, December 2026). The space beside the
+       title was empty anyway, so the map's column now starts level with the
+       title and runs the whole page: the masthead and the list are one
+       column, the map the other. */
+    @media (min-width: 901px) {
+      .page {
+        display: grid;
+        grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+        gap: 0 4rem;
+        align-items: start;
+      }
+      .layout { display: contents; }
+      .masthead { grid-column: 1; grid-row: 1; }
+      .column { grid-column: 1; grid-row: 2; }
+      .map-col { grid-column: 2; grid-row: 1 / span 2; }
+    }
+
     .column { min-width: 0; padding-bottom: 6rem; }
 
     .map-col {
@@ -147,6 +167,7 @@
 
     /* warm zoom controls, as before */
     .maplibregl-ctrl-top-left .maplibregl-ctrl { margin: 10px 0 0 10px; }
+    .maplibregl-ctrl-top-right .maplibregl-ctrl { margin: 10px 10px 0 0; }
     .maplibregl-ctrl-group {
       background: rgba(250, 245, 239, 0.9) !important;
       border: 1px solid #e8d5c4;
@@ -971,8 +992,9 @@
     function open() {
       if (!place._pinned || !map) return;
       track('place-open', { place: place.name, via: 'list' });
+      closeOtherPopups(place._idx);
       // MapLibre jumps instead of flying for anyone who prefers reduced motion
-      map.flyTo({ center: [place.lng, place.lat], zoom: 15.4, pitch: PITCH, duration: 1200 });
+      map.flyTo({ center: [place.lng, place.lat], zoom: 15.4, pitch: PITCH, duration: 1200, offset: narrow.matches ? phoneOffset() : [0, 0] });
       var m = markers[place._idx];
       if (m && !m.getPopup().isOpen()) m.togglePopup();
       // lights the dot and, unlike a bare activateMarker, puts it out again
@@ -1208,7 +1230,10 @@
   }
 
   if (map) {
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
+    // On a phone the map sticks to the top of the screen, where the back
+    // link comes back over its top-left corner whenever you scroll up: it
+    // covered the + button. So there they go top-right.
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), narrow.matches ? 'top-right' : 'top-left');
     // Folded to an (i) on a phone, where the full line ran into the whisper.
     map.addControl(new maplibregl.AttributionControl({ compact: narrow.matches }), 'bottom-right');
     // enable scroll zoom after first interaction
@@ -1258,6 +1283,50 @@
   // its own timer, and a newer highlight cancels the older one, so clicking
   // two dots in quick succession doesn't leave the first lit forever.
   var highlightTimer = null;
+
+  // Opening a place from the list left the last one's popup open (only a
+  // click on the map closes popups), so two or three hung over the map.
+  function closeOtherPopups(idx) {
+    Object.keys(markers).forEach(function(k) {
+      var p = markers[k].getPopup();
+      if (+k !== idx && p && p.isOpen()) p.remove();
+    });
+  }
+
+  // On a phone the map sticks above the list and shrinks once the page is
+  // past SHRINK_AT, which pulls everything under it up. Two things went
+  // wrong with that. Scrolling to an entry aimed at where it was before the
+  // shrink, so it landed under the map and its area heading, name hidden.
+  // And the popup, which opens above its dot, was cut off by the small map.
+  var SHRINK_AT = 260;
+  // the map's height once shrunk: the class on for a moment, transition off
+  function smallMapHeight() {
+    var m = document.getElementById('map');
+    if (mapWrap.classList.contains('shrunk')) return m.offsetHeight;
+    var was = m.style.transition;
+    m.style.transition = 'none';
+    mapWrap.classList.add('shrunk');
+    var h = m.offsetHeight;
+    mapWrap.classList.remove('shrunk');
+    void m.offsetHeight;
+    m.style.transition = was;
+    return h;
+  }
+  // where to put a place's dot on a phone: low in the small map, so its
+  // popup has room above it
+  function phoneOffset() { return [0, Math.round(smallMapHeight() * 0.25)]; }
+  function scrollToEntry(el) {
+    if (narrow.matches) {
+      var lift = document.getElementById('map').offsetHeight - smallMapHeight();
+      var colH = mapCol.offsetHeight - lift;
+      var top = el.getBoundingClientRect().top + window.scrollY - lift;
+      var room = window.innerHeight - colH;
+      var to = top - colH - Math.max(12, (room - el.offsetHeight) / 2);
+      if (to > SHRINK_AT) { window.scrollTo({ top: to, behavior: 'smooth' }); return; }
+    }
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
   function highlightPlace(idx, opts) {
     var scroll = !(opts && opts.scroll === false);
     if (highlightTimer) { clearTimeout(highlightTimer); highlightTimer = null; }
@@ -1268,7 +1337,7 @@
     highlightedIdx = idx;
     if (placeEls[idx]) {
       placeEls[idx].classList.add('highlighted');
-      if (scroll) placeEls[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (scroll) scrollToEntry(placeEls[idx]);
     }
     activateMarker(idx);
     highlightTimer = setTimeout(function() {
@@ -1335,6 +1404,25 @@
     el.addEventListener('click', function() {
       track('place-open', { place: place.name, via: 'map' });
       highlightPlace(place._idx);
+      // the page now scrolls to the entry and the map shrinks: then the dot
+      // goes low in the small map, so the popup above it isn't cut off.
+      // Only once the map has stopped changing height: an ease works out
+      // where to put the dot in pixels when it starts, and run during the
+      // shrink it put the dot that far down the old, taller map, under the
+      // new bottom edge.
+      if (narrow.matches) {
+        var mapDiv = document.getElementById('map'), small = smallMapHeight();
+        var since = performance.now(), lastH = -1;
+        (function whenStill() {
+          var h = mapDiv.offsetHeight;
+          if ((h === small && h === lastH) || performance.now() - since > 1500) {
+            map.easeTo({ center: [place.lng, place.lat], offset: [0, Math.round(h * 0.25)], duration: 600 });
+            return;
+          }
+          lastH = h;
+          requestAnimationFrame(whenStill);
+        })();
+      }
     });
 
     // The list already lit up its marker on hover; this is the other direction,
@@ -1447,7 +1535,6 @@
   // ---- FILTERING ----
   var activeTag = 'all';
   var activeKind = 'all';
-  var firstRender = true;
 
   function matches(place) {
     return (activeTag === 'all' || place.tags.indexOf(activeTag) !== -1)
@@ -1488,7 +1575,10 @@
     }
   }
 
-  function applyFilter(animate) {
+  // refit: frame the map on what is left. Only a change of filter does; the
+  // first drawing is framed already, and a change of order (most recent / by
+  // area) used to throw the map back out to the whole of London as well.
+  function applyFilter(animate, refit) {
     var anyVisible = false;
     var stIdx = 0;
 
@@ -1516,15 +1606,13 @@
     syncAreaHeads();
     document.getElementById('no-results').style.display = anyVisible ? 'none' : 'block';
 
-    // fitBounds already framed the initial view; only re-frame on a change
-    if (!firstRender && map) {
+    if (refit && map) {
       var visible = PINNED.filter(matches);
       if (visible.length > 0) {
         map.fitBounds(boundsOf(visible), { padding: FIT_PADDING, maxZoom: 15, pitch: PITCH, duration: 800 });
       }
     }
     syncAreaLabels();
-    firstRender = false;
   }
 
   filtersEl.addEventListener('click', function(e) {
@@ -1576,7 +1664,7 @@
         el.classList.remove('filtering-out');
         el.style.transitionDelay = '';
       });
-      applyFilter(true);
+      applyFilter(true, true);
     }, leaving.length ? 260 : 0);
   }
 
@@ -1610,7 +1698,7 @@
     if (shrinkTicking) return;
     shrinkTicking = true;
     requestAnimationFrame(function() {
-      var shrink = window.scrollY > 260;
+      var shrink = window.scrollY > SHRINK_AT;
       if (shrink !== mapWrap.classList.contains('shrunk')) {
         // the hand-drawn tremor is an SVG filter over the whole map: left on,
         // it was worked out again on every frame of the map changing height,
