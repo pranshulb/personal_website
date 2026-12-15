@@ -39,7 +39,9 @@
 
     h1 {
       position: fixed;
-      top: 5rem;           /* the same height as every café page's title (cafe.css) */
+      top: 0.5rem;         /* at the top, level with "← back" and the epigraph (his
+                              word, December 2026); every other café page's title
+                              sits at 5rem. Phones keep theirs below the two. */
       left: 50%;
       transform: translateX(-50%);
       font-size: 1.5rem;
@@ -639,7 +641,7 @@
     });
     const padX = isMobile ? 15 : 60;
     const maxX = Math.max(field.clientWidth - w - padX, padX);
-    const topMin = isMobile ? 152 : 160;   // below the title
+    const topMin = isMobile ? 152 : 90;    // below the title
     const maxY = Math.max(window.innerHeight - (isMobile ? 120 : 180), 350);
 
     let x, y, tries = 0, ok = false;
@@ -748,7 +750,7 @@
   // phone a full-height page runs on under the browser's bottom bar, so the
   // bottom is the visible height, not the page's.
   function pond() {
-    return { l: 8, r: field.clientWidth - 8, t: isMobile ? 142 : 150, b: window.innerHeight - (isMobile ? 12 : 24) };
+    return { l: 8, r: field.clientWidth - 8, t: isMobile ? 142 : 80, b: window.innerHeight - (isMobile ? 12 : 24) };
   }
 
   // Turning a phone on its side kept every word where it was, so they sat
