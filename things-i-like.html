@@ -1080,20 +1080,29 @@
     }
   }
 
-  // With no rings on the water the canvas is cleared once and then left
-  // alone: clearing an empty full-screen canvas every frame still made the
-  // phone send all of its pixels to the screen again, sixty times a second.
-  let waterBare = false;
+  // Only the patches the rings are in are wiped and drawn, never the whole
+  // canvas. With no rings it is left alone: clearing an empty full-screen
+  // canvas every frame still made the phone send all of its pixels to the
+  // screen again, sixty times a second. And there are rings nearly all the
+  // time (the mouse leaves a trail of them, floating words knock), so
+  // wiping the whole screen-sized, double-resolution canvas for a few small
+  // rings was most of what the page cost to draw: the pointer hopped when
+  // moved fast (December 2026). A ring's patch is its widest wobble, plus
+  // its line and a little over.
+  let waterDrawn = [];   // the patches drawn last time, in css px
   function drawWater() {
-    if (!rings.length) { if (waterBare) return; waterBare = true; } else waterBare = false;
+    if (!rings.length && !waterDrawn.length) return;
     const c = waterC;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c.clearRect(0, 0, inkW, inkH);
+    for (const b of waterDrawn) c.clearRect(b[0], b[1], b[2], b[3]);
+    waterDrawn = [];
     c.lineCap = 'round';
     for (const g of rings) {
       const k = g.age / g.life;
       const a = g.a * Math.pow(1 - k, MOTION.rings.fade);
       if (a < 0.01) continue;
+      const rx = g.r * 1.09 + 4, ry = g.r * 1.09 * 0.55 + 4;
+      waterDrawn.push([Math.floor(g.x - rx), Math.floor(g.y - ry), Math.ceil(2 * rx) + 1, Math.ceil(2 * ry) + 1]);
       c.lineWidth = MOTION.rings.width * (1 - k * 0.5);
       wobblyRing(c, g.x, g.y, g.r, g.ph, `rgba(96, 112, 148, ${a})`);
       if (g.r > 10) { c.lineWidth = 0.7; wobblyRing(c, g.x, g.y, g.r * 0.6, g.ph + 1.7, `rgba(96, 112, 148, ${a * 0.45})`); }
@@ -1266,7 +1275,12 @@
   // and left alone once the last print has gone.
   const inkEl = document.getElementById('ink');
   const inkC = inkEl.getContext('2d');
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // the water's rings are drawn at most 1.5 canvas px per css px, as the
+  // falling petals are: at 2 the whole-screen canvas, redrawn on nearly
+  // every frame (the mouse's trail, words knocking), held the page near 50
+  // frames a second while the mouse moved fast, and the pointer hopped
+  // (December 2026). The faint, wobbly rings look the same at 1.5.
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   let inkW = 0, inkH = 0;
   const STAMP_EVERY = 22;   // px of travel between prints: far enough apart that each echo of the word stays readable
   const INK_MAX = 320;      // prints alive at once; the oldest go first

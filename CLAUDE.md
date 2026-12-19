@@ -366,7 +366,11 @@ vercel.json                 routing, headers, proxies
   so the firefly hopped. The prints are drawn in their colour already
   multiplied by the paper (`buildStamp`), which looks identical on it
   (compared pixel for pixel), and the page runs at ~57. Don't put the
-  blend back.
+  blend back. Still "lagging" after that: the water canvas (the rings),
+  the whole screen at 2x, is redrawn on nearly every frame (the mouse's
+  trail, words knocking even when idle). It is now drawn at most 1.5x like
+  the petals (rings look the same) and only the patches the rings were in
+  are wiped (`waterDrawn`): moving fast, ~50 → ~59 frames a second.
 - **Tuning panel** (`tune.js`). `things-i-like.html` and `index.html`
   open with a labelled block of every number and curve that shapes their
   motion (`MOTION`, `REVEAL`; curves are CSS cubic-bezier quadruples or a
