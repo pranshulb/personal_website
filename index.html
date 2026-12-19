@@ -108,6 +108,11 @@
       filter: url(#wash-edge);
     }
     .copy-toast.show { opacity: 1; transform: translateX(-50%) scale(1) rotate(-1.5deg); }
+    /* smaller on a laptop (Pranshul: "make it smaller on laptop") */
+    @media (min-width: 901px) {
+      .copy-toast { padding: 0.5rem 1.4rem 0.6rem; }
+      body .copy-toast { font-size: 1.05rem; }
+    }
 
     @media (max-width: 900px) {
       /* Was flex + align-items:center. When the page content is taller than the
