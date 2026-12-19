@@ -216,8 +216,10 @@
   .js .gb.drawn .gb-mark .over { transition-duration: 0.8s; transition-delay: 0.55s; }
   /* It answers a hover, a keyboard focus or a press: the word and the rose
      loop darken and the gold loop is gone over again, so it is plainly
-     something to press. It keeps the thin gold underline every other link
-     here has (left off at first, it was the one link without it). */
+     something to press. No underline: it had the thin gold one every other
+     link here has, under the circle; Pranshul asked for it gone (December
+     2026), the circle is enough. */
+  .gb, .gb:hover { border-bottom: none; }
   @keyframes gb-again { from { stroke-dashoffset: 1; } }
   @media (hover: hover) {
     .gb:hover { color: #a8525e; }
