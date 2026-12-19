@@ -45,9 +45,7 @@
       position: relative;
       z-index: 2;
     }
-    h1 { font-size: 1.8rem; font-weight: 400; letter-spacing: 0.02em; margin-bottom: 0.2rem; }
-    .tally { font-size: 1.02rem; color: #8a7462; margin-bottom: 1.6rem; min-height: 1.7em; }
-    .tally b { font-weight: 400; color: #c47a7a; }
+    h1 { font-size: 1.8rem; font-weight: 400; letter-spacing: 0.02em; margin-bottom: 1.4rem; }
 
     .epigraph {
       position: absolute; top: 1.5rem; right: 1.5rem;
@@ -174,7 +172,7 @@
 
     /* ---------------- the list ----------------
        set like the index at the back of an atlas: a continent to a column,
-       a line to a country, its shape, its name, and where it is */
+       a line to a country, its shape and its name */
     .gazetteer { max-width: 1100px; margin: 3.2rem auto 0; padding: 0 1.5rem 5rem; position: relative; z-index: 2; }
     .gazetteer > h2 { font-family: 'Princess Sofia', cursive !important; font-weight: 400; font-size: 1.6rem; margin-bottom: 0.1rem; }
     .gazetteer > .lede { color: #a08a78; font-size: 0.95rem; margin-bottom: 1.5rem; }
@@ -204,8 +202,6 @@
     .row .txt { flex: 1; min-width: 0; }
     .row .line { display: flex; align-items: baseline; gap: 0.55rem; }
     .row .nm { font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.2s ease; }
-    .row .lead { flex: 1; min-width: 0.8rem; border-bottom: 1.5px dotted #dcc9b4; translate: 0 -0.3em; }
-    .row .ll { font-size: 0.8rem; color: #b8a090; white-space: nowrap; letter-spacing: 0.03em; }
     .row .meta { display: block; font-size: 0.86rem; color: #a08a78; line-height: 1.35; }
     @media (hover: hover) {
       .head:hover .cn { color: #c47a7a; }
@@ -270,10 +266,9 @@
 <div class="container">
   <a href="/" class="back-link"><span class="arr">←</span> back</a>
   <h1 class="arrive-soft">countries i've been to</h1>
-  <p class="tally arrive" style="--i:1" id="tally" aria-live="polite"></p>
 </div>
 
-<section class="atlas arrive" style="--i:2" aria-label="the map">
+<section class="atlas arrive" style="--i:1" aria-label="the map">
   <div class="map-wrap loading" id="mapWrap">
     <div class="stage" id="stage">
       <svg id="map" role="img" aria-labelledby="mapTitle"><title id="mapTitle">a map of the world with the countries i've been to coloured in</title></svg>
@@ -599,7 +594,6 @@ ZWE|716|zimbabwe|af|-20|30|390757|1`;
 
   const CONTINENTS = { as: 'asia', eu: 'europe', af: 'africa', na: 'north america', sa: 'south america', oc: 'oceania', an: 'antarctica' };
   const CONT_ORDER = ['as', 'eu', 'na', 'sa', 'af', 'oc', 'an'];
-  const WORLD = 195;   // the UN's 193 members and its two observers
 
   const byCode = new Map(), byNum = new Map(), byName = new Map();
   for (const line of COUNTRY_TABLE.trim().split('\n')) {
@@ -623,22 +617,16 @@ ZWE|716|zimbabwe|af|-20|30|390757|1`;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
-  /* ---------------- the tally ---------------- */
+  /* the continents he has been to, in atlas order */
   const conts = [...new Set(places.map(p => p.cont))].sort((a, b) => CONT_ORDER.indexOf(a) - CONT_ORDER.indexOf(b));
-  const counted = places.filter(p => p.un || ['PSE', 'VAT'].includes(p.code)).length;
-  const tally = document.getElementById('tally');
-  if (!places.length) tally.textContent = 'the list is on its way.';
-  else tally.innerHTML = `<b>${places.length}</b> ${places.length === 1 ? 'country' : 'countries'}, <b>${conts.length}</b> ${conts.length === 1 ? 'continent' : 'continents'}` +
-    (counted ? ` — about ${Math.max(1, Math.round(counted / WORLD * 100))}% of the world's ${WORLD}` : '') + '.';
 
   /* ---------------- the list ---------------- */
   // An atlas's index: a column per continent, a line per country in
   // alphabetical order, with the country's shape (drawn once the map's
-  // borders are in), its name, and where it is. A year or cities, when
+  // borders are in) and its name. A year or cities, when
   // he adds them, go under the name.
   const listEl = document.getElementById('conts');
   const rowEls = new Map(), headEls = new Map();
-  const deg = (v, pos, neg) => `${Math.round(Math.abs(v))}°${v < 0 ? neg : pos}`;
   function buildList() {
     if (!places.length) { listEl.innerHTML = '<p class="empty">the list is on its way.</p>'; return; }
     conts.forEach((cont, ci) => {
@@ -656,8 +644,7 @@ ZWE|716|zimbabwe|af|-20|30|390757|1`;
         li.style.setProperty('--k', k);
         const meta = [p.when, p.cities].filter(Boolean).join(' · ');
         li.innerHTML = `<button type="button" class="row"><span class="shape" aria-hidden="true"></span><span class="txt">` +
-          `<span class="line"><span class="nm">${esc(p.name)}</span><span class="lead" aria-hidden="true"></span>` +
-          `<span class="ll" aria-hidden="true">${deg(p.lat, 'n', 's')} ${deg(p.lng, 'e', 'w')}</span></span>` +
+          `<span class="line"><span class="nm">${esc(p.name)}</span></span>` +
           (meta ? `<span class="meta">${esc(meta)}</span>` : '') + '</span></button>';
         const row = li.firstChild;
         row.addEventListener('click', () => select(p.code, { fromList: true }));

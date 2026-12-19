@@ -404,9 +404,11 @@ vercel.json                 routing, headers, proxies
   `countries/world.json`) with his countries washed in rose and painted in
   one by one with a ring, and below it the list, set like an atlas's
   index: a column per continent (its heading flies the map there), a line
-  per country in alphabetical order with a small drawing of its shape, its
-  name and its latitude and longitude. A passport of stamps came first and
-  was "too tacky" (December 2026). The shapes are each country's main body
+  per country in alphabetical order with a small drawing of its shape and
+  its name. A passport of stamps came first and was "too tacky"; the
+  coordinates on a dotted leader and an "11 countries, 3 continents —
+  about 5% of the world's 195" line under the title both came off at his
+  word (December 2026). The shapes are each country's main body
   (pieces within 1500km of its biggest, so the USA without Alaska and
   Hawaii, Indonesia with every island) on a projection centred on it. The
   data is `PLACES` at the top of the script, by three-letter code; `when`,
