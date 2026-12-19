@@ -98,17 +98,6 @@
       min-width: 0;
     }
 
-    /* the running count, so the size of the thing is legible before scrolling */
-    .tally {
-      font-family: 'EB Garamond', serif;
-      font-style: italic;
-      font-size: 0.9rem;
-      color: #b8a090;
-      margin-bottom: 1.6rem;
-      letter-spacing: 0.01em;
-    }
-    .tally b { font-style: normal; font-weight: normal; color: #6a5545; }
-
     h1 {
       font-family: 'Princess Sofia', cursive;
       font-size: 2.4rem;
@@ -430,6 +419,20 @@
     }
     .sort-link:hover, .kind-link:hover { color: #6a5545; }
     .sort-link.active, .kind-link.active { color: #3a2f2f; border-bottom-color: #d4a080; }
+    /* "show" and "order" are only labels, but in the same italic as the
+       choices beside them they read as one more thing to click (Pranshul,
+       December 2026). Upright, smaller, spaced out, paler, with a colon:
+       a label, plainly. */
+    .kinds > span:not(.kind-link), .sortbar > span:not(.sort-link) {
+      font-style: normal;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: #cdbdad;
+      cursor: default;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .kinds > span:not(.kind-link)::after, .sortbar > span:not(.sort-link)::after { content: ':'; }
 
     /* ---- AREA GROUPING ---- */
     .area-head {
@@ -726,7 +729,6 @@
   <header class="masthead">
     <h1 class="arrive-soft">community map <span class="wip">(WIP)</span></h1>
     <p class="intro arrive" style="--i:1">a collection of communities and third spaces my friends &amp; I have explored in london</p>
-    <p class="tally" id="tally"></p>
   </header>
 
   <div class="layout">
@@ -848,7 +850,11 @@
     return el;
   }
 
-  // ---- TALLY ----
+  // ---- COUNTS ----
+  // (The line under the intro that read them out, "23 places and 17
+  // communities · 18 corners of london · 15 subjects", went in December
+  // 2026 at Pranshul's asking. The counts still order the chips and decide
+  // whether the sort bar shows.)
   var areaNames = [];
   var tagCounts = {};
   PLACES.forEach(function(p) {
@@ -858,17 +864,6 @@
   var allTags = Object.keys(tagCounts).sort(function(a, b) {
     return tagCounts[b] - tagCounts[a] || a.localeCompare(b);
   });
-
-  function plural(n, word, words) { return n + ' ' + (n === 1 ? word : (words || word + 's')); }
-  var nPlace = PLACES.filter(function(p) { return p._kind === 'place'; }).length;
-  var nCommunity = PLACES.length - nPlace;
-  var kindsSummary = [];
-  if (nPlace) kindsSummary.push('<b>' + plural(nPlace, 'place') + '</b>');
-  if (nCommunity) kindsSummary.push('<b>' + plural(nCommunity, 'community', 'communities') + '</b>');
-  document.getElementById('tally').innerHTML =
-    kindsSummary.join(' and ') + ' · ' +
-    plural(areaNames.length, 'corner') + ' of london · ' +
-    plural(allTags.length, 'subject');
 
   // ---- BUILD FILTERS ----
   // Ordered by how much of the list each subject accounts for, so the ones
@@ -1458,9 +1453,8 @@
   // ---- AREA LABELS ----
   // The map carries no labels of its own. Instead each area with a dot in it
   // is named once, in the page's hand, just under the middle of its dots —
-  // under, because popups open above a dot and would sit on the name — so
-  // the "corners of london" in the tally are the words on the map. They are
-  // markers too, so their opacity goes through setOpacity like the dots'.
+  // under, because popups open above a dot and would sit on the name. They
+  // are markers too, so their opacity goes through setOpacity like the dots'.
   var areaLabels = [];
   if (map) {
     var pinsByArea = {};

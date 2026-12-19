@@ -123,8 +123,8 @@ test('map: renders every entry, dots for the pinned ones, no errors', async () =
   await p.waitForSelector('#map-wrap.map-ground', { timeout: 20000 });
   // one label per area that has a dot (Peckham, Soho, Hackney, Brixton)
   assert.equal((await p.$$('.area-label')).length, 4);
-  const tally = await p.textContent('#tally');
-  assert.match(tally, /7 places · 4 corners of london · \d+ subjects/);
+  // the count line under the intro is gone (December 2026)
+  assert.equal((await p.$$('#tally')).length, 0);
   assert.ok((await p.textContent('#places-container')).includes('no dot for this one yet'));
   // a sort bar shows once there are enough entries
   assert.equal(await p.isVisible('#sortbar'), true);
@@ -235,7 +235,6 @@ test('map: an empty store shows the seed, and the footer carries the other lists
   await p.waitForTimeout(600);
   assert.equal((await p.$$('.place')).length, 7);
   assert.equal((await p.$$('.ink-dot-marker')).length, 4);
-  assert.match(await p.textContent('#tally'), /3 places and 4 communities · 3 corners/);
   // a community is a ring, a place a solid dot, on the map and on the card
   assert.equal((await p.$$('.ink-dot-marker.kind-community')).length, 1);
   assert.equal((await p.$$('.place-kind.kind-community')).length, 4);
