@@ -183,8 +183,32 @@
   function away() { x = y = -1e4; lastX = lastY = null; under = null; ff.classList.remove('on', 'hot'); }
   function look(el) { if (el !== under) { under = el; ff.classList.toggle('hot', clickable(el)); } }
 
+  // A page can't ask where the pointer is: it learns only when the pointer
+  // moves. So on a new page the firefly wasn't there, and the arrow was,
+  // until the mouse moved ("till i dont move my pointer it doesnt convert
+  // into the pink pointer", December 2026). Every press is remembered for
+  // the tab, and a page opened within a few seconds of one (a link just
+  // clicked) puts the firefly there at once; the first real move takes
+  // over. Not after the browser's own back button or a typed address: no
+  // press in the page, so nothing recent to go by, and no firefly where
+  // the pointer isn't.
+  const MEM = 'cafe-ff-at';
+  function remember(px, py) {
+    try { sessionStorage.setItem(MEM, JSON.stringify({ x: px, y: py, t: Date.now(), w: innerWidth, h: innerHeight })); } catch (e) {}
+  }
+  function recall() {
+    if (!fine) return;
+    let m = null;
+    try { m = JSON.parse(sessionStorage.getItem(MEM) || 'null'); sessionStorage.removeItem(MEM); } catch (e) {}
+    if (!m || !(Date.now() - m.t < 5000) || m.w !== innerWidth || m.h !== innerHeight) return;
+    if (x > -5000) return;   // it has moved already
+    look(document.elementFromPoint(m.x, m.y));
+    moveTo(m.x, m.y);
+  }
+
   function start() {
     document.body.appendChild(layer);
+    recall();
     document.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse' && e.pointerType !== 'pen' && e.buttons === 0) return;
       if (!e.isPrimary) return;   // a second finger doesn't pull the firefly back and forth
@@ -193,6 +217,7 @@
     }, { passive: true });
     document.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch' && e.isPrimary) { lastX = null; look(e.target); moveTo(e.clientX, e.clientY); }
+      if (e.pointerType === 'mouse' || e.pointerType === 'pen') remember(e.clientX, e.clientY);
       if (ff.classList.contains('hot')) {
         ff.classList.add('press');
         clearTimeout(pressTimer); pressTimer = setTimeout(() => ff.classList.remove('press'), 140);

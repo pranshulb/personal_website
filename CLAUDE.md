@@ -213,6 +213,12 @@ vercel.json                 routing, headers, proxies
   styles give a pointer (read from the stylesheets: map places, filters,
   the draggable words), unless it's page-sized. The home page draws only
   other visitors' fireflies (`drawFirefly`, same look: keep them the same).
+  A page can't ask where the pointer is until it moves, so a new page had
+  no firefly (and showed the arrow) until the mouse moved (December 2026):
+  every press is remembered for the tab (`remember`, sessionStorage), and
+  a page opened within 5 seconds of one, at the same window size, puts the
+  firefly there at once (`recall`). Not after the browser's back button,
+  where there was no press in the page.
   A new page gets it with `<script defer src="/cafe.js">`. Not on examined
   (its own repo), gladiator, shrek or piper.
   **Keep it off the main thread.** The first version drew it on a canvas
