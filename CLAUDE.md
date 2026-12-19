@@ -408,6 +408,17 @@ vercel.json                 routing, headers, proxies
   (`when` and `cities` show under the name, all three on the card).
   On a wide screen the card for a picked country floats in the map's
   corner, so the list doesn't jump under the cursor.
+  **Nothing on the map itself may change per frame** (December 2026, after
+  "incredibly slow"): any change to the base SVG redraws all ~250 countries
+  at 1:50m, wash filter included — measured at 1-3 seconds of raster work
+  per second of hovering, panning or the paint-in. So the map is drawn
+  once into `#stage` (a GPU layer); a pan, pinch or fly slides and scales
+  that picture (`glide`) and redraws it sharp only when the gesture ends
+  (`redraw`); the hover outline, selection, rings and the paint-in fades
+  live on `#over`, a layer above it; the colour goes onto the map in one
+  go after the paint-in. Gestures are read on the frame (`#mapWrap`), not
+  the SVG — inside the moving stage a drag or pinch cancels itself out.
+  The tooltip only rewrites its words when the country changes.
   The country table (names, continents, where tiny countries are) is
   inlined, generated from the world-countries package. France's and the
   Netherlands' overseas pieces are split off as their own territories, or
