@@ -408,9 +408,12 @@ vercel.json                 routing, headers, proxies
   its name. A passport of stamps came first and was "too tacky"; the
   coordinates on a dotted leader and an "11 countries, 3 continents —
   about 5% of the world's 195" line under the title both came off at his
-  word (December 2026). The shapes are each country's main body
-  (pieces within 1500km of its biggest, so the USA without Alaska and
-  Hawaii, Indonesia with every island) on a projection centred on it. The
+  word (December 2026). Thailand became Singapore at his word too. The
+  shapes are each country's main body — its biggest piece, any piece a
+  quarter its size, and pieces within 500km coast to coast of one kept —
+  so the USA without Alaska and Hawaii, Portugal without the Azores,
+  Indonesia with every island, Argentina with Tierra del Fuego; on a
+  projection centred on it. The
   data is `PLACES` at the top of the script, by three-letter code; `when`,
   `cities` and `note` are his words or empty, never filled in for him
   (`when` and `cities` show under the name, all three on the card).
@@ -427,6 +430,32 @@ vercel.json                 routing, headers, proxies
   go after the paint-in. Gestures are read on the frame (`#mapWrap`), not
   the SVG — inside the moving stage a drag or pinch cancels itself out.
   The tooltip only rewrites its words when the country changes.
+  **A deep debug in December 2026** (five agents: desktop, phones,
+  performance, code and accessibility, his other pages) fixed, among
+  others: the list dying when d3's CDN failed (every `let` is now declared
+  before the list is wired); picks made before the map loaded being lost;
+  countries shown as dots getting no outline even zoomed in (`p.small` is
+  only "a dot at the world view" now; dots go once the country itself
+  shows); dots too small to tap — a tap goes to the nearest dot within a
+  finger's width, and with several that close (Europe on a phone) the map
+  zooms in on them instead of guessing; a finger's `pointerleave`
+  outlining the previous country; d3's double-click zoom cutting flights
+  short (off); clicks that wandered a pixel being swallowed
+  (`clickDistance`); the list flying to a country above the window
+  (`bringMap`); France's/the Netherlands' overseas pieces named after the
+  nearest territory of anyone's (Saba was "sint maarten"). Loading: the
+  countries are projected at precision 0 (identical paths, a third
+  faster), the list's shapes are drawn after the map is on screen, and
+  the shape test compares unit vectors once per pair (it was a 0.8s
+  freeze). From his other pages: the card, tooltip and hint are paper
+  slips like the community map's popups, his countries' names are written
+  on the map once it's zoomed in (on `#over`, like the community map's
+  corners of london), petals settle on the list's headings, and the
+  firefly lights up over his countries. Muted text that carries
+  information is `#7d6656` (AA on the paper), not `#a08a78`/`#b8a090`.
+  The map takes the keyboard (arrows, + and −); Escape and the globe
+  reset everything. Umami gets `country-open` events, as the community
+  map's `place-open`.
   The country table (names, continents, where tiny countries are) is
   inlined, generated from the world-countries package. France's and the
   Netherlands' overseas pieces are split off as their own territories, or

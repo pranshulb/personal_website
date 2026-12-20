@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
-  <title>countries — pranshul's cafe</title>
+  <title>countries i've been to — pranshul's cafe</title>
   <style>
     /* ================================================================
        /countries — the countries i've been to.
@@ -24,10 +24,14 @@
        at /countries/world.json; the country table (names, continents,
        where tiny countries are) is generated from the world-countries
        package and inlined. Zoom: drag, pinch or ⌘/ctrl-scroll, the +/−
-       buttons, or a click on a country, a line of the list or a continent.
+       buttons, the arrow keys, or a click on a country, a line of the list
+       or a continent.
        ================================================================ */
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    /* for screen readers only */
+    .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
     body {
       font-family: 'EB Garamond', Georgia, serif;
@@ -60,7 +64,9 @@
       background: #f4ede3;
       box-shadow: inset 0 0 0 1px rgba(180, 150, 120, 0.18), 0 1px 2px rgba(58, 47, 47, 0.04), 0 10px 30px -18px rgba(58, 47, 47, 0.22);
       overflow: hidden;
+      scroll-margin-top: 12px;
     }
+    .map-wrap:focus-visible { outline: 2px solid #c47a7a; outline-offset: 3px; }
     /* The map is drawn once and then moved as a picture: while it pans or
        zooms, the stage (one GPU layer) is slid and scaled, and the map is
        redrawn sharp at the new place only when the gesture ends. Drawing it
@@ -75,7 +81,7 @@
     .map-wrap.loading::after {
       content: 'unfolding the map…';
       position: absolute; inset: 0; display: grid; place-items: center;
-      color: #b8a090; font-size: 0.95rem;
+      color: #7d6656; font-size: 0.95rem;
     }
 
     .sphere { fill: #f1e9dd; }
@@ -83,6 +89,8 @@
     .country { fill: #e7dccd; }
     .country.visited { fill: #e7dccd; }
     .country.visited.painted { fill: #ecb4b2; }
+    /* his countries light the firefly up (cafe.js reads pointers) */
+    .country.visited { cursor: pointer; }
     .borders { fill: none; stroke: #d2c1ad; stroke-width: 0.5; vector-effect: non-scaling-stroke; pointer-events: none; }
     .coast { fill: none; stroke: #bfa891; stroke-width: 0.7; vector-effect: non-scaling-stroke; pointer-events: none; }
     .edges path { fill: none; stroke: #c47a7a; stroke-width: 0.9; vector-effect: non-scaling-stroke; opacity: 0; pointer-events: none; }
@@ -91,8 +99,8 @@
        A filter is costly to redraw, which the stage above makes rare. */
     .washed { filter: url(#wash); }
     .hl { fill: rgba(58, 47, 47, 0.06); stroke: #6a5545; stroke-width: 1.3; vector-effect: non-scaling-stroke; pointer-events: none; }
-    .hl.visited { fill: rgba(196, 122, 122, 0.22); stroke: #a6545e; }
-    .sel { fill: none; stroke: #a6545e; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; stroke-dasharray: 5 3; }
+    .hl.visited { fill: rgba(196, 122, 122, 0.22); stroke: #9e4f59; }
+    .sel { fill: none; stroke: #9e4f59; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; stroke-dasharray: 5 3; }
 
     /* tiny countries get a dot, or nobody would ever find them */
     .dot { fill: #c47a7a; stroke: #faf5ef; stroke-width: 1.5; cursor: pointer; opacity: 0; }
@@ -103,11 +111,19 @@
        when they're all in, and the fades melt into the watercolour. */
     .fresh path { fill: #ecb4b2; stroke: #c47a7a; stroke-width: 0.9; vector-effect: non-scaling-stroke; animation: fresh-in 0.9s ease both; }
     .fresh path.done { animation: fresh-out 0.7s ease both; }
-    @keyframes fresh-in { from { fill-opacity: 0; stroke-opacity: 0; } }
+    /* opacity, not fill-opacity: the one a GPU can fade without a redraw */
+    @keyframes fresh-in { from { opacity: 0; } }
     @keyframes fresh-out { to { opacity: 0; } }
     .ring { fill: none; stroke: #c47a7a; stroke-width: 1.4; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: ring 1.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
     .ring.late { stroke-width: 0.9; animation-delay: 0.18s; opacity: 0; }
     @keyframes ring { 0% { transform: scale(0.2); opacity: 0.9; } 100% { transform: scale(5); opacity: 0; } }
+    /* his countries' names, once the map is close enough to read them */
+    .labels text {
+      font-size: 11.5px; letter-spacing: 0.08em; fill: #6a5545; text-anchor: middle; dominant-baseline: middle;
+      paint-order: stroke; stroke: rgba(250, 245, 239, 0.8); stroke-width: 2.5px; stroke-linejoin: round;
+      pointer-events: none; animation: label-in 0.5s ease both;
+    }
+    @keyframes label-in { from { opacity: 0; } }
 
     .map-tools { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
     .map-tools button {
@@ -122,9 +138,10 @@
     .map-tools button:focus-visible, .row:focus-visible, .head:focus-visible { outline: 2px solid #c47a7a; outline-offset: 2px; }
 
     .hint {
-      position: absolute; left: 50%; bottom: 14px; translate: -50% 0;
-      background: rgba(58, 47, 47, 0.78); color: #faf5ef; font-size: 0.85rem;
-      padding: 0.3rem 0.85rem; border-radius: 999px; pointer-events: none;
+      position: absolute; left: 50%; top: 12px; translate: -50% 0; z-index: 6;
+      background: rgba(250, 245, 239, 0.96); color: #6a5545; font-size: 0.85rem;
+      border: 1px solid #dccab6; box-shadow: 0 2px 6px -3px rgba(58, 47, 47, 0.3);
+      padding: 0.25rem 0.85rem; border-radius: 999px; pointer-events: none; white-space: nowrap;
       opacity: 0; transition: opacity 0.3s ease;
     }
     .hint.show { opacity: 1; }
@@ -132,30 +149,29 @@
     .tip {
       will-change: translate, opacity;
       position: absolute; left: 0; top: 0; pointer-events: none; z-index: 5;
-      background: #fffdf9; border-radius: 10px; padding: 0.45rem 0.8rem 0.5rem;
-      box-shadow: 0 1px 2px rgba(58, 47, 47, 0.08), 0 8px 24px -10px rgba(58, 47, 47, 0.35);
+      background: #faf5ef; border: 1.5px solid rgba(85, 65, 47, 0.45); border-radius: 2px; padding: 0.4rem 0.8rem 0.45rem;
+      box-shadow: 2px 3px 8px rgba(58, 47, 47, 0.12); rotate: -0.5deg;
       font-size: 0.92rem; line-height: 1.35; white-space: nowrap; max-width: 260px;
       opacity: 0; transition: opacity 0.15s ease;
     }
     .tip.show { opacity: 1; }
     .tip .nm { font-family: 'Princess Sofia', cursive !important; font-size: 1.25rem; color: #3a2f2f; }
-    .tip .sub { color: #a08a78; font-size: 0.85rem; white-space: normal; }
-    .tip .no { color: #b8a090; }
+    .tip .sub { color: #7d6656; font-size: 0.85rem; white-space: normal; }
 
     /* the country you picked */
     .card {
-      margin-top: 1rem; padding: 0.9rem 1.1rem 1rem; border-radius: 12px; background: #fffdf9;
-      box-shadow: 0 1px 2px rgba(58, 47, 47, 0.05), 0 10px 26px -16px rgba(58, 47, 47, 0.3);
+      margin-top: 1rem; padding: 0.85rem 1.1rem 0.95rem; border-radius: 3px; background: #faf5ef;
+      border: 1.5px solid rgba(85, 65, 47, 0.45); box-shadow: 2px 3px 8px rgba(58, 47, 47, 0.12); rotate: -0.4deg;
       display: flex; align-items: flex-start; gap: 1rem;
       transition: opacity 0.25s ease, translate 0.25s ease;
     }
     .card[hidden] { display: none; }
     .card .txt { flex: 1; min-width: 0; }
     .card .nm { font-family: 'Princess Sofia', cursive !important; font-size: 1.7rem; line-height: 1.2; }
-    .card .meta { color: #a08a78; font-size: 0.92rem; }
+    .card .meta { color: #7d6656; font-size: 0.92rem; }
     .card .cities { margin-top: 0.3rem; }
     .card .note { margin-top: 0.3rem; color: #6a5545; font-style: italic; }
-    .card .not { color: #b8a090; margin-top: 0.2rem; }
+    .card .not { color: #7d6656; margin-top: 0.2rem; }
     .card .shape { width: 78px; height: 58px; flex: none; }
     .card .shape.not path { fill: #ece2d4; stroke: #b8a090; }
     .card:not([hidden]) { animation: card-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
@@ -166,25 +182,31 @@
       .card {
         position: absolute; left: calc(1.5rem + 12px); bottom: 12px; z-index: 4;
         margin: 0; max-width: min(380px, 55%); padding: 0.7rem 1.1rem 0.8rem 0.9rem;
-        background: rgba(255, 253, 249, 0.95);
+        background: rgba(250, 245, 239, 0.96);
+        /* a long note scrolls inside it rather than running off the page */
+        max-height: calc(100% - 24px); overflow-y: auto;
       }
     }
+    /* no map (it didn't load): the card under where it would be, no empty shapes */
+    .no-map .card { position: static; margin-top: 1rem; max-width: none; max-height: none; }
+    .no-map .shape { display: none; }
 
     /* ---------------- the list ----------------
        set like the index at the back of an atlas: a continent to a column,
        a line to a country, its shape and its name */
     .gazetteer { max-width: 1100px; margin: 3.2rem auto 0; padding: 0 1.5rem 5rem; position: relative; z-index: 2; }
     .gazetteer > h2 { font-family: 'Princess Sofia', cursive !important; font-weight: 400; font-size: 1.6rem; margin-bottom: 0.1rem; }
-    .gazetteer > .lede { color: #a08a78; font-size: 0.95rem; margin-bottom: 1.5rem; }
+    .gazetteer > .lede { color: #7d6656; font-size: 0.95rem; margin-bottom: 1.5rem; }
     .conts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 2rem 3.2rem; align-items: start; }
     .cont h3 { font-weight: 400; border-bottom: 1px solid #e6d6c3; margin-bottom: 0.4rem; }
     .head {
-      font: inherit; color: #3a2f2f; background: none; border: 0; padding: 0 0 0.1rem; cursor: pointer;
+      font: inherit; color: #3a2f2f; background: none; border: 0; padding: 0.2rem 0 0.1rem; cursor: pointer;
       display: flex; align-items: baseline; gap: 0.55rem; text-align: left; border-radius: 6px;
+      width: 100%; min-height: 44px; -webkit-tap-highlight-color: transparent;
     }
     .cont .head .cn { font-family: 'Princess Sofia', cursive !important; font-size: 1.4rem; line-height: 1.35; transition: color 0.2s ease; }
-    .head .ct { font-size: 0.85rem; color: #b8a090; }
-    .head.on .cn { color: #c47a7a; }
+    .head .ct { font-size: 0.85rem; color: #7d6656; }
+    .head.on .cn { color: #9e4f59; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: rgba(158, 79, 89, 0.45); }
 
     .idx { list-style: none; }
     .row {
@@ -192,7 +214,7 @@
       padding: 0.3rem 0.45rem 0.3rem 0.15rem;
       font: inherit; color: inherit; text-align: left; cursor: pointer;
       background: none; border: 0; border-radius: 8px;
-      transition: background 0.25s ease;
+      transition: background 0.25s ease; -webkit-tap-highlight-color: transparent;
     }
     .shape { width: 46px; height: 34px; flex: none; }
     .shape svg { display: block; width: 100%; height: 100%; overflow: visible; animation: shape-in 0.7s ease both; }
@@ -202,36 +224,37 @@
     .row .txt { flex: 1; min-width: 0; }
     .row .line { display: flex; align-items: baseline; gap: 0.55rem; }
     .row .nm { font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.2s ease; }
-    .row .meta { display: block; font-size: 0.86rem; color: #a08a78; line-height: 1.35; }
+    .row .meta { display: block; font-size: 0.86rem; color: #7d6656; line-height: 1.35; }
     @media (hover: hover) {
       .head:hover .cn { color: #c47a7a; }
       .row:hover, .row.hot { background: rgba(196, 122, 122, 0.06); }
-      .row:hover .nm, .row.hot .nm { color: #b35f68; }
+      .row:hover .nm, .row.hot .nm { color: #c47a7a; }
       .row:hover .shape path, .row.hot .shape path { fill: #eab0ad; }
     }
+    @media (hover: none) { .row:active { background: rgba(196, 122, 122, 0.08); } }
     .row.on { background: rgba(196, 122, 122, 0.1); }
-    .row.on .nm { color: #a6545e; }
-    .row.on .shape path { fill: #e6a3a2; stroke: #a6545e; }
+    .row.on .nm { color: #9e4f59; }
+    .row.on .shape path { fill: #e6a3a2; stroke: #9e4f59; }
 
     /* a line at a time, as the list comes into view */
     .js .idx li { opacity: 0; translate: 0 6px; transition: opacity 0.6s ease, translate 0.7s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: calc(var(--c, 0) * 110ms + var(--k, 0) * 55ms); }
     .js .cont.shown li { opacity: 1; translate: 0 0; }
 
-    .empty { color: #b8a090; font-size: 1rem; padding: 1rem 0; }
+    .empty { color: #7d6656; font-size: 1rem; padding: 1rem 0; }
 
     @media (max-width: 640px) {
       .container { padding: 4.5rem 1.2rem 0; }
       h1 { font-size: 1.5rem; }
-      .atlas, .gazetteer { padding-left: 0.75rem; padding-right: 0.75rem; }
+      .atlas, .gazetteer { padding-left: 1.2rem; padding-right: 1.2rem; }   /* in line with the title */
       .map-wrap { border-radius: 10px; }
-      .map-tools { right: 6px; bottom: 6px; gap: 4px; }
-      .map-tools button { width: 30px; height: 30px; }
+      .map-tools { right: 6px; bottom: 6px; gap: 6px; }
+      .map-tools button { width: 40px; height: 40px; }
       .row { padding-top: 0.42rem; padding-bottom: 0.42rem; }
       .card .shape { width: 64px; height: 48px; }
       .epigraph { position: relative; top: auto; right: auto; text-align: center; padding: 1rem 1.2rem 0; font-size: 0.8rem; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .shape svg, .card:not([hidden]) { animation: none; }
+      .shape svg, .card:not([hidden]), .labels text { animation: none; }
       .js .idx li { transition: none; }
       .ring { display: none; }
     }
@@ -269,7 +292,7 @@
 </div>
 
 <section class="atlas arrive" style="--i:1" aria-label="the map">
-  <div class="map-wrap loading" id="mapWrap">
+  <div class="map-wrap loading" id="mapWrap" tabindex="0" role="group" aria-label="the map: arrow keys move it, plus and minus zoom">
     <div class="stage" id="stage">
       <svg id="map" role="img" aria-labelledby="mapTitle"><title id="mapTitle">a map of the world with the countries i've been to coloured in</title></svg>
       <svg id="over" aria-hidden="true"></svg>
@@ -282,7 +305,8 @@
     <div class="hint" id="hint"></div>
     <div class="tip" id="tip" role="tooltip"></div>
   </div>
-  <div class="card" id="card" hidden aria-live="polite"></div>
+  <div class="card" id="card" hidden></div>
+  <p class="vh" id="said" role="status" aria-live="polite"></p>
 </section>
 
 <section class="gazetteer" id="list" aria-label="the list">
@@ -335,7 +359,7 @@
     { code: 'IDN', when: '', cities: '', note: '' },   // indonesia
     { code: 'TWN', when: '', cities: '', note: '' },   // taiwan
     { code: 'MYS', when: '', cities: '', note: '' },   // malaysia
-    { code: 'THA', when: '', cities: '', note: '' },   // thailand
+    { code: 'SGP', when: '', cities: '', note: '' },   // singapore
   ];
 
   /* Every country and territory: code|numeric code|name|continent|lat|lng|area km²|UN member.
@@ -573,7 +597,7 @@ TWN|158|taiwan|as|23.5|121|36193|0
 TZA|834|tanzania|af|-6|35|945087|1
 UGA|800|uganda|af|1|32|241550|1
 UKR|804|ukraine|eu|49|32|603500|1
-UMI|581|united states minor outlying islands|na|19.3|166.63|34.2|0
+UMI|581|united states minor outlying islands|oc|19.3|166.63|34.2|0
 UNK||kosovo|eu|42.67|21.17|10908|0
 URY|858|uruguay|sa|-33|-56|181034|1
 USA|840|united states|na|38|-97|9.37261e+06|1
@@ -616,9 +640,35 @@ ZWE|716|zimbabwe|af|-20|30|390757|1`;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  // the phone layout (card under the map, a taller frame held upright):
+  // the same 640px line as the CSS, not the map's own width
+  const phoneMQ = matchMedia('(max-width: 640px)');
+  const isPhone = () => phoneMQ.matches;
+  // Umami events, as on the community map; never breaks an interaction
+  function track(name, data) {
+    try { if (window.umami && typeof window.umami.track === 'function') window.umami.track(name, data); } catch (e) {}
+  }
 
   /* the continents he has been to, in atlas order */
   const conts = [...new Set(places.map(p => p.cont))].sort((a, b) => CONT_ORDER.indexOf(a) - CONT_ORDER.indexOf(b));
+
+  /* ---------------- state ----------------
+     All of it before anything can call into it. The list is wired up
+     before the map's libraries are touched; when d3 failed to load (a
+     blocked CDN) a click on the list threw on a `let` the script never
+     reached, and the map said "unfolding" for ever. */
+  const wrap = document.getElementById('mapWrap'), svgEl = document.getElementById('map');
+  const stage = document.getElementById('stage');
+  const tip = document.getElementById('tip'), hint = document.getElementById('hint');
+  const card = document.getElementById('card'), said = document.getElementById('said');
+  const hasMap = !!(window.d3 && window.topojson);
+  let W = 0, H = 0, projection, path, zoom;
+  let T = hasMap ? d3.zoomIdentity : null, shown = T;   // `shown`: the transform the map was last drawn at
+  let topoData = null, features = [], featureOf = new Map();
+  let svg, over, frame, gWorld, gMarks, gOver, gFresh, gRings, gLabels, hlPath, selPath;
+  let painted = false, selected = null, contOn = null, userMoved = false;
+  let dCache = new Map(), hlCode, tipCode, tw = 0, th = 0;
+  const dOf = code => { if (!dCache.has(code)) dCache.set(code, path(featureOf.get(code))); return dCache.get(code); };
 
   /* ---------------- the list ---------------- */
   // An atlas's index: a column per continent, a line per country in
@@ -634,8 +684,8 @@ ZWE|716|zimbabwe|af|-20|30|390757|1`;
       const sec = document.createElement('section');
       sec.className = 'cont';
       sec.style.setProperty('--c', ci);
-      sec.innerHTML = `<h3><button type="button" class="head" aria-label="${esc(CONTINENTS[cont])}, ${mine.length} — show on the map">` +
-        `<span class="cn">${esc(CONTINENTS[cont])}</span><span class="ct">${mine.length}</span></button></h3><ul class="idx"></ul>`;
+      sec.innerHTML = `<h3><button type="button" class="head" aria-pressed="false">` +
+        `<span class="cn">${esc(CONTINENTS[cont])}</span><span class="ct">${mine.length}<span class="vh"> ${mine.length === 1 ? 'country' : 'countries'}</span></span></button></h3><ul class="idx"></ul>`;
       const head = sec.querySelector('.head'), ul = sec.querySelector('.idx');
       head.addEventListener('click', () => showContinent(cont));
       headEls.set(cont, head);
@@ -650,6 +700,9 @@ ZWE|716|zimbabwe|af|-20|30|390757|1`;
         row.addEventListener('click', () => select(p.code, { fromList: true }));
         row.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') highlight(p.code); });
         row.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') highlight(selected); });
+        // from the keyboard, the line you're on is outlined on the map too
+        row.addEventListener('focus', () => { if (row.matches(':focus-visible')) highlight(p.code); });
+        row.addEventListener('blur', () => highlight(selected));
         rowEls.set(p.code, row);
         ul.appendChild(li);
       });
@@ -665,26 +718,45 @@ ZWE|716|zimbabwe|af|-20|30|390757|1`;
 
   /* a country's shape, as the list draws it */
   const bodyOf = new Map();
-  // Its main body: the biggest piece, and every piece within 1500km of
-  // one already kept — so Indonesia keeps its islands and Malaysia
-  // Borneo, but the USA is drawn without Alaska and Hawaii, as an atlas
-  // would (they'd shrink the rest to a smudge).
+  // Its main body: the biggest piece, any piece at least a quarter its
+  // size, and every piece within 500km of one already kept — measured
+  // coast to coast (sampled), not centre to centre, so an island just off
+  // a long coast counts as near. Indonesia keeps its islands, Malaysia
+  // Borneo, Argentina Tierra del Fuego, Canada Vancouver Island; the USA
+  // is drawn without Alaska and Hawaii, Portugal without the Azores,
+  // Ecuador without the Galápagos, as an atlas would.
   function mainBody(code) {
     if (bodyOf.has(code)) return bodyOf.get(code);
     if (!features.length) return null;
     const f = featureOf.get(code);
     let out = f || null;
     if (f && f.geometry.type === 'MultiPolygon') {
+      // Points as unit vectors, compared by the straight line between them
+      // (a dot product, not a great-circle formula), and each pair of pieces
+      // tested once: Indonesia's hundreds of islands made the first version
+      // of this a 0.8s freeze on a slow laptop.
+      const rad = Math.PI / 180;
+      const vec = ([lng, lat]) => { const c = Math.cos(lat * rad); return [c * Math.cos(lng * rad), c * Math.sin(lng * rad), Math.sin(lat * rad)]; };
+      const ch2 = (u, v) => (u[0] - v[0]) ** 2 + (u[1] - v[1]) ** 2 + (u[2] - v[2]) ** 2;
+      const ang = (u, v) => 2 * Math.asin(Math.min(1, Math.sqrt(ch2(u, v)) / 2));
+      const reach = 500 / 6371, reach2 = (2 * Math.sin(reach / 2)) ** 2;
       const parts = f.geometry.coordinates.map(c => {
-        const g = { type: 'Polygon', coordinates: c };
-        return { c, at: d3.geoCentroid(g), a: d3.geoArea(g) };
+        const g = { type: 'Polygon', coordinates: c }, at = vec(d3.geoCentroid(g)), ring = c[0];
+        const step = Math.max(1, Math.floor(ring.length / 60)), pts = [];
+        for (let i = 0; i < ring.length; i += step) pts.push(vec(ring[i]));
+        let r = 0; for (const q of pts) r = Math.max(r, ang(at, q));
+        return { c, at, a: d3.geoArea(g), pts, r };
       }).sort((x, y) => y.a - x.a);
-      const keep = [parts.shift()], reach = 1500 / 6371;
-      for (let grew = true; grew;) {
-        grew = false;
-        for (let i = parts.length - 1; i >= 0; i--) {
-          if (keep.some(k => d3.geoDistance(k.at, parts[i].at) < reach)) { keep.push(parts.splice(i, 1)[0]); grew = true; }
-        }
+      const near = (A, B) => {
+        if (ang(A.at, B.at) - A.r - B.r > reach) return false;
+        for (const p of A.pts) for (const q of B.pts) if (ch2(p, q) < reach2) return true;
+        return false;
+      };
+      const big = parts[0].a;
+      const keep = parts.filter(p => p.a >= big / 4), rest = parts.filter(p => p.a < big / 4), todo = [...keep];
+      while (todo.length) {
+        const k = todo.pop();
+        for (let i = rest.length - 1; i >= 0; i--) if (near(k, rest[i])) { const n = rest.splice(i, 1)[0]; keep.push(n); todo.push(n); }
       }
       out = { type: 'Feature', properties: f.properties, geometry: { type: 'MultiPolygon', coordinates: keep.map(k => k.c) } };
     }
@@ -706,27 +778,21 @@ ZWE|716|zimbabwe|af|-20|30|390757|1`;
     rowEls.forEach((row, code) => { row.querySelector('.shape').innerHTML = shapeSVG(code, 46, 34); });
   }
 
-  // the map, brought into view first if it has been scrolled away
+  // The map, brought into view first if it isn't. On a wide screen,
+  // unless most of it shows (it used to wait until only 80px was left,
+  // and the country flew to somewhere above the window); on a phone, where
+  // the card sits under it, until the map and the card both show.
   function bringMap(go) {
     const r = wrap.getBoundingClientRect();
-    if (r.bottom < 80 || r.top > innerHeight - 80) {
-      wrap.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
-      setTimeout(go, reduced ? 0 : 550);
-    } else go();
+    let need;
+    if (isPhone() && !card.hidden) need = r.top < 0 || card.getBoundingClientRect().bottom > innerHeight;
+    else need = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) < r.height * 0.8;
+    if (!need) return go();
+    wrap.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: isPhone() ? 'start' : 'center' });
+    setTimeout(go, reduced ? 0 : 550);
   }
 
   /* ---------------- the map ---------------- */
-  const wrap = document.getElementById('mapWrap'), svgEl = document.getElementById('map');
-  const tip = document.getElementById('tip'), hint = document.getElementById('hint'), card = document.getElementById('card');
-  const svg = d3.select(svgEl);
-  let W = 0, H = 0, projection, path, zoom, T = d3.zoomIdentity;
-  let features = [], featureOf = new Map(), focusOf = new Map();
-  let gWorld, gMarks, hlPath, selPath, painted = false, selected = null;
-  const stage = document.getElementById('stage'), over = d3.select('#over'), frame = d3.select(wrap);
-  let gOver, gFresh, gRings, shown = d3.zoomIdentity;   // `shown`: the transform the map was last drawn at
-  let dCache = new Map(), hlCode;
-  const dOf = code => { if (!dCache.has(code)) dCache.set(code, path(featureOf.get(code))); return dCache.get(code); };
-
   function codeOf(f) {
     const c = byNum.get(f.id) || byName.get((f.properties.name || '').toLowerCase());
     if (c) return c.code;
@@ -738,20 +804,32 @@ ZWE|716|zimbabwe|af|-20|30|390757|1`;
   // In these borders France includes French Guiana, Réunion and the
   // Antilles, and the Netherlands its Caribbean islands, so "been to
   // France" painted part of South America. Pieces far from Europe become
-  // the territory nearest them (French Guiana, Réunion, Bonaire…).
+  // the territory nearest them — from that country's own territories only:
+  // by plain nearness Saba and Sint Eustatius were "sint maarten".
+  // "Indian Ocean Ter." is Christmas Island and the Cocos Islands as one.
+  const OVERSEAS = { FRA: ['GUF', 'REU', 'MTQ', 'GLP', 'MYT'], NLD: ['BES'] };
   function splitOverseas(list) {
-    const out = [], territories = [...byCode.values()].filter(c => !c.un);
+    const out = [], pieces = new Map();
     for (const f of list) {
-      if (!['FRA', 'NLD'].includes(f.code) || f.geometry.type !== 'MultiPolygon') { out.push(f); continue; }
+      const own = f.code && OVERSEAS[f.code];
+      const iot = !f.code && f.properties.name === 'Indian Ocean Ter.';
+      if ((!own && !iot) || f.geometry.type !== 'MultiPolygon') { out.push(f); continue; }
+      const candidates = (own || ['CXR', 'CCK']).map(c => byCode.get(c)).filter(Boolean);
       const home = [];
       for (const coords of f.geometry.coordinates) {
-        const g = { type: 'Polygon', coordinates: coords }, [lng, lat] = d3.geoCentroid(g);
-        if (lng > -25 && lng < 40 && lat > 30) { home.push(coords); continue; }
+        const [lng, lat] = d3.geoCentroid({ type: 'Polygon', coordinates: coords });
+        if (own && lng > -25 && lng < 40 && lat > 30) { home.push(coords); continue; }
         let best = null, bd = Infinity;
-        for (const c of territories) { const d = d3.geoDistance([lng, lat], [c.lng, c.lat]); if (d < bd) { bd = d; best = c; } }
-        out.push({ type: 'Feature', id: best ? best.num : '', properties: { name: best ? best.name : '' }, geometry: g, code: best ? best.code : null });
+        for (const c of candidates) { const d = d3.geoDistance([lng, lat], [c.lng, c.lat]); if (d < bd) { bd = d; best = c; } }
+        if (!pieces.has(best.code)) pieces.set(best.code, []);
+        pieces.get(best.code).push(coords);
       }
-      out.push(Object.assign(f, { geometry: { type: 'MultiPolygon', coordinates: home } }));
+      if (home.length) out.push(Object.assign(f, { geometry: { type: 'MultiPolygon', coordinates: home } }));
+    }
+    // a territory in several pieces (Guadeloupe) is one country, not several
+    for (const [code, coords] of pieces) {
+      const c = byCode.get(code);
+      out.push({ type: 'Feature', id: c.num, properties: { name: c.name }, geometry: { type: 'MultiPolygon', coordinates: coords }, code });
     }
     return out;
   }
@@ -768,7 +846,15 @@ ZWE|716|zimbabwe|af|-20|30|390757|1`;
     return { type: 'Feature', geometry: best, properties: f.properties };
   }
 
-  fetch('/countries/world.json').then(r => r.json()).then(topo => {
+  function mapFailed(err) {
+    console.error(err);
+    document.documentElement.classList.add('no-map');
+    wrap.classList.remove('loading');
+    wrap.innerHTML = '<p class="empty" style="padding:2rem;text-align:center">the map didn\'t load — the list below has everything.</p>';
+  }
+  if (!hasMap) mapFailed(new Error('countries: d3 or topojson did not load'));
+  else fetch('/countries/world.json').then(r => { if (!r.ok) throw new Error('world.json: ' + r.status); return r.json(); }).then(topo => {
+    topoData = topo;
     const all = topojson.feature(topo, topo.objects.countries).features.filter(f => f.id !== '010');   // no Antarctica
     features = splitOverseas(all.map(f => Object.assign(f, { code: codeOf(f) })));
     for (const f of features) if (f.code) {
@@ -776,93 +862,120 @@ ZWE|716|zimbabwe|af|-20|30|390757|1`;
       const prev = featureOf.get(f.code);
       if (!prev || d3.geoArea(f) > d3.geoArea(prev)) featureOf.set(f.code, f);
     }
-    build(topo);
-    drawShapes();
+    svg = d3.select(svgEl); over = d3.select('#over'); frame = d3.select(wrap);
+    build();
     wrap.classList.remove('loading');
+    lastW = wrap.clientWidth; lastTall = tallFrame();
+    // the shapes in the list once the map is on screen (a frame, then a
+    // task of their own), and then whatever was picked while it was on its way
+    requestAnimationFrame(() => setTimeout(() => {
+      drawShapes();
+      if (selected) select(selected, { quiet: true });
+      else if (contOn) flyContinent(contOn, 1200);
+    }, 0));
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); setTimeout(paint, 250); } }, { threshold: 0.35 });
     io.observe(wrap);
-  }).catch(err => {
-    console.error(err);
-    wrap.classList.remove('loading');
-    wrap.innerHTML = '<p class="empty" style="padding:2rem;text-align:center">the map didn\'t load — the list below has everything.</p>';
-  });
+  }).catch(mapFailed);
 
-  function build(topo) {
+  // a taller frame on a phone held upright, so the world isn't a sliver;
+  // not on one held sideways, where it was taller than the screen
+  const tallFrame = () => isPhone() && innerHeight > innerWidth;
+
+  function build() {
+    const topo = topoData;
     W = wrap.clientWidth;
     projection = d3.geoEqualEarth().rotate([-11, 0]);
     projection.fitWidth(W, { type: 'Sphere' });
     // the plate runs from the arctic to just below cape horn
     const top = projection([0, 84])[1] - 6, bottom = projection([0, -57])[1] + 4;
-    H = Math.round(Math.max(bottom - top, W < 640 ? W * 0.62 : 0));
+    H = Math.round(Math.max(bottom - top, tallFrame() ? W * 0.62 : 0));
     const [tx, ty] = projection.translate();
     projection.translate([tx, ty - top + Math.max(0, (H - (bottom - top)) / 2)]);   // centred in a taller frame
     path = d3.geoPath(projection);
-    svg.attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H);
+    // Pinned at the size it's drawn at. Left to CSS (width 100%), a window
+    // being resized scaled it every frame, and every frame re-laid out and
+    // redrew the whole map; now only the rebuild after it does.
+    svg.attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H).style('width', W + 'px').style('height', H + 'px');
     svg.selectAll('g, path').remove();
     over.attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H);
     over.selectAll('*').remove();
-    dCache = new Map(); hlCode = undefined;
+    hlCode = undefined;
 
     gWorld = svg.append('g');
     gWorld.append('path').attr('class', 'sphere').attr('d', path({ type: 'Sphere' }));
     gWorld.append('path').attr('class', 'graticule').attr('d', path(d3.geoGraticule().step([30, 30])()));
-    const gLand = gWorld.append('g');
-    const gWash = gWorld.append('g').attr('class', 'washed');
-    gLand.selectAll('path').data(features.filter(f => !visited.has(f.code))).join('path')
+    // Countries and coastlines at precision 0: the same paths, byte for
+    // byte, without the adaptive resampling meant for long lines (these
+    // are already dense) — a third off the load's longest task. The
+    // sphere and the graticule above do need it.
+    projection.precision(0);
+    const mine = features.filter(f => visited.has(f.code)), vd = new Map();
+    gWorld.append('g').selectAll('path').data(features.filter(f => !visited.has(f.code))).join('path')
       .attr('class', 'country').attr('d', path);
-    gWash.selectAll('path').data(features.filter(f => visited.has(f.code))).join('path')
-      .attr('class', 'country visited').attr('d', path);
+    gWorld.append('g').attr('class', 'washed').selectAll('path').data(mine).join('path')
+      .attr('class', 'country visited').attr('d', f => { const d = path(f); vd.set(f, d); return d; });
     gWorld.append('path').attr('class', 'borders').attr('d', path(topojson.mesh(topo, topo.objects.countries, (a, b) => a !== b)));
     gWorld.append('path').attr('class', 'coast').attr('d', path(topojson.mesh(topo, topo.objects.countries, (a, b) => a === b && a.id !== '010')));
-    const gEdges = gWorld.append('g').attr('class', 'edges');
-    gEdges.selectAll('path').data(features.filter(f => visited.has(f.code))).join('path').attr('d', path);
+    // his countries' edges, and the outlines on #over, reuse the wash's paths
+    gWorld.append('g').attr('class', 'edges').selectAll('path').data(mine).join('path').attr('d', f => vd.get(f));
+    dCache = new Map();
+    for (const [f, d] of vd) if (featureOf.get(f.code) === f) dCache.set(f.code, d);
     gMarks = svg.append('g');
     gOver = over.append('g');
     gFresh = gOver.append('g').attr('class', 'fresh');
     hlPath = gOver.append('path').attr('class', 'hl').style('display', 'none');
     selPath = gOver.append('path').attr('class', 'sel').style('display', 'none');
     gRings = over.append('g');
+    gLabels = over.append('g').attr('class', 'labels').attr('aria-hidden', 'true');
 
-    // tiny countries (or ones too small to draw at this scale) get a dot
+    // Where each country is, and how big it is at the whole-world view.
+    // One too small to see there gets a dot, which goes once the map is
+    // zoomed in far enough to show the country itself.
     for (const p of places) {
       const f = featureOf.get(p.code);
-      let small = !f;
-      if (f) { const [[x0, y0], [x1, y1]] = path.bounds(focusFeature(f)); small = (x1 - x0) * (y1 - y0) < 60; }
-      const at = f && !small ? path.centroid(focusFeature(f)) : projection([p.lng, p.lat]);
-      p.at = at; p.small = small;
+      p.area0 = 0;
+      if (f) { const [[x0, y0], [x1, y1]] = path.bounds(focusFeature(f)); p.area0 = (x1 - x0) * (y1 - y0); }
+      p.at = f ? path.centroid(focusFeature(f)) : projection([p.lng, p.lat]);
+      p.small = p.area0 < 60;
     }
     gMarks.selectAll('circle.dot').data(places.filter(p => p.small && p.at)).join('circle')
-      .attr('class', 'dot').attr('r', W < 640 ? 3.6 : 4.2);
+      .attr('class', 'dot').attr('r', isPhone() ? 4 : 4.2);
+    shown = d3.zoomIdentity;
     placeMarks();
     if (painted) paintNow();
 
     // hover, tap
     svg.on('pointermove', ev => {
       if (ev.pointerType !== 'mouse') return;
-      const t = ev.target, d = t.__data__;
-      const code = d && (d.code || (d.small !== undefined ? d.code : null));
-      highlight(code || null);
+      const code = codeAt(ev);
+      highlight(code);
       if (code) showTip(code, ev); else hideTip();
-    }).on('pointerleave', () => { highlight(selected); hideTip(); })
-      .on('click', ev => {
-        const d = ev.target.__data__, code = d && d.code;
-        if (code) select(code); else select(null);
-      });
+    }).on('pointerleave', ev => {
+      // a finger "leaves" on every lift, just before its click: that used to
+      // outline the previous country, so two looked picked
+      if (ev.pointerType !== 'mouse') return;
+      highlight(selected); hideTip();
+    }).on('click', pick);
 
     zoom = d3.zoom().scaleExtent([1, 14]).translateExtent([[0, 0], [W, H]])
+      // a click that wanders a few pixels (a trackpad's) is still a click
+      .clickDistance(5)
       .filter(ev => {
         if (ev.target.closest && ev.target.closest('.map-tools')) return false;
         if (ev.type === 'wheel') { if (!(ev.ctrlKey || ev.metaKey)) { nudge(); return false; } return true; }
         if (ev.type.startsWith('touch')) return ev.touches.length >= 2;
         return !ev.button;
       })
-      .on('start', () => { svgEl.classList.add('moving'); hideTip(); })
+      .on('start', ev => { if (ev.sourceEvent) userMoved = true; hideTip(); })
       .on('zoom', ev => { T = ev.transform; glide(); })
-      .on('end', () => { svgEl.classList.remove('moving'); redraw(); });
+      .on('end', redraw);
     // Gestures are read on the frame, which never moves. On the svg they
     // were measured inside the stage being slid and scaled, so a drag or a
     // pinch cancelled itself out.
-    frame.call(zoom).style('touch-action', 'pan-y');
+    frame.call(zoom).style('touch-action', 'pan-y')
+      // no double-click zoom: a double-click (or tap) on a country cut its
+      // flight short, halfway there and off to one side
+      .on('dblclick.zoom', null);
     frame.call(zoom.transform, T);
   }
 
@@ -871,31 +984,59 @@ ZWE|716|zimbabwe|af|-20|30|390757|1`;
     const k = T.k / shown.k;
     stage.style.transform = `translate(${T.x - k * shown.x}px, ${T.y - k * shown.y}px) scale(${k})`;
   }
-  // gesture over: draw the map at its new place, once
+  // gesture over: draw the map at its new place, once — and not at all
+  // when it didn't move (a click or a tap starts and ends a "gesture" too)
   function redraw() {
+    stage.style.transform = '';
+    if (T.k === shown.k && T.x === shown.x && T.y === shown.y) return;
     shown = T;
     gWorld.attr('transform', T);
     gOver.attr('transform', T);
     placeMarks();
-    stage.style.transform = '';
+    gRings.selectAll('circle').attr('cx', p => shown.applyX(p.at[0])).attr('cy', p => shown.applyY(p.at[1]));
+    placeLabels();
   }
+  const dotShown = p => p.small && !(featureOf.has(p.code) && p.area0 * shown.k * shown.k >= 60);
   function placeMarks() {
     if (!gMarks) return;
-    gMarks.selectAll('circle.dot').attr('cx', p => shown.applyX(p.at[0])).attr('cy', p => shown.applyY(p.at[1]));
+    gMarks.selectAll('circle.dot')
+      .attr('cx', p => shown.applyX(p.at[0])).attr('cy', p => shown.applyY(p.at[1]))
+      .attr('display', p => dotShown(p) ? null : 'none');
+  }
+
+  // Names on the map once it's close enough to read them, as the community
+  // map writes its corners of london: on #over, placed after each redraw,
+  // a name that would overlap one already placed left out.
+  function placeLabels() {
+    if (!gLabels) return;
+    gLabels.selectAll('*').remove();
+    if (!painted || shown.k < 2) return;
+    const boxes = [];
+    for (const p of [...places].sort((a, b) => b.area0 - a.area0)) {
+      if (!featureOf.has(p.code) || p.area0 * shown.k * shown.k < 900) continue;   // too small on screen to carry a name
+      const x = shown.applyX(p.at[0]), y = shown.applyY(p.at[1]);
+      if (x < 10 || x > W - 10 || y < 10 || y > H - 10) continue;
+      const t = gLabels.append('text').attr('x', x).attr('y', y).text(p.name);
+      const b = t.node().getBBox();
+      if (boxes.some(o => b.x < o.x + o.width + 8 && b.x + b.width + 8 > o.x && b.y < o.y + o.height && b.y + b.height > o.y)) { t.remove(); continue; }
+      boxes.push(b);
+    }
   }
 
   /* the countries paint in, in the order he went, each with a ring */
   function paint() {
     painted = true;
-    const list = places.filter(p => featureOf.has(p.code) || p.at);
+    const list = places.filter(p => p.at);
     const gap = reduced ? 0 : Math.max(70, Math.min(240, 2600 / Math.max(1, list.length)));
     list.forEach((p, i) => setTimeout(() => fadeIn(p), i * gap));
-    // all in: the colour goes onto the map in one go, then, if they all
-    // fit in a corner of the world, fly there
+    // all in: the colour goes onto the map in one go, then, if they all fit
+    // in a corner of the world and nobody has moved the map or picked
+    // anything meanwhile, fly there
     setTimeout(() => {
       paintNow();
       gFresh.selectAll('path').classed('done', true).on('animationend', function () { this.remove(); });
-      if (selected || !list.length) return;
+      placeLabels();
+      if (selected || contOn || userMoved || !list.length) return;
       const b = boundsOf(list.map(p => p.code));
       if (b && (b[1][0] - b[0][0]) < W * 0.5 && (b[1][1] - b[0][1]) < H * 0.6) flyTo(b, 1600, 4);
     }, reduced ? 0 : list.length * gap + 700);
@@ -905,10 +1046,10 @@ ZWE|716|zimbabwe|af|-20|30|390757|1`;
     if (reduced) return;
     if (featureOf.has(p.code) && !p.small) gFresh.append('path').attr('d', dOf(p.code));
     else gMarks.selectAll('circle.dot').filter(d => d.code === p.code).classed('painted', true);
-    if (!p.at) return;
+    // the rings know whose they are, so a redraw mid-paint moves them along
     const x = shown.applyX(p.at[0]), y = shown.applyY(p.at[1]);
     for (const late of [false, true]) {
-      const r = gRings.append('circle').attr('class', 'ring' + (late ? ' late' : '')).attr('cx', x).attr('cy', y).attr('r', 6);
+      const r = gRings.append('circle').datum(p).attr('class', 'ring' + (late ? ' late' : '')).attr('cx', x).attr('cy', y).attr('r', 6);
       r.on('animationend', () => r.remove());
     }
   }
@@ -918,34 +1059,58 @@ ZWE|716|zimbabwe|af|-20|30|390757|1`;
     for (const code of codes) {
       const f = featureOf.get(code), p = visited.get(code);
       let b;
-      if (f && !(p && p.small)) b = path.bounds(focusFeature(f));
+      if (f) b = path.bounds(focusFeature(f));
       else if (p && p.at) b = [[p.at[0] - 8, p.at[1] - 8], [p.at[0] + 8, p.at[1] + 8]];
       else continue;
       x0 = Math.min(x0, b[0][0]); y0 = Math.min(y0, b[0][1]); x1 = Math.max(x1, b[1][0]); y1 = Math.max(y1, b[1][1]);
     }
     return x0 < Infinity ? [[x0, y0], [x1, y1]] : null;
   }
+  // On a wide screen the card covers the map's bottom-left corner, so a
+  // country is framed in the part above it (it used to land half under it).
   function flyTo(b, dur, maxK) {
+    if (!zoom) return;
     const [[x0, y0], [x1, y1]] = b;
-    const k = Math.max(1, Math.min(maxK || 8, 0.82 / Math.max((x1 - x0) / W, (y1 - y0) / H)));
-    const t = d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+    const pad = !card.hidden && !isPhone() ? Math.min(card.offsetHeight + 12, H * 0.4) : 0, Ha = H - pad;
+    const k = Math.max(1, Math.min(maxK || 8, 0.82 / Math.max((x1 - x0) / W, (y1 - y0) / Ha)));
+    const t = d3.zoomIdentity.translate(W / 2, Ha / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
     frame.transition().duration(reduced ? 0 : dur).ease(d3.easeCubicInOut).call(zoom.transform, t);
   }
 
-  /* ---------------- hover, tooltip, selection ---------------- */
+  /* ---------------- hover, tap, tooltip, selection ---------------- */
+  const codeAt = ev => { const d = ev.target.__data__; return (d && d.code) || null; };
+  // A dot is a few pixels across, and on a phone at the whole-world view
+  // half his countries are dots — Singapore on Malaysia's tip, Germany's
+  // under the Netherlands'. A tap goes to the dot nearest it, within a
+  // finger's width; with several that close, the map zooms in on them
+  // instead of guessing. A country of his hit squarely is just picked.
+  function pick(ev) {
+    const hit = codeAt(ev), onDot = ev.target.classList && ev.target.classList.contains('dot');
+    if (hit && !onDot && visited.has(hit)) return select(hit);
+    const r = svgEl.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+    const reach = ev.pointerType === 'mouse' ? 10 : 22;
+    const near = places.filter(p => p.at && dotShown(p) && Math.hypot(shown.applyX(p.at[0]) - x, shown.applyY(p.at[1]) - y) <= reach);
+    if (near.length > 1) {
+      userMoved = true;
+      const b = boundsOf(near.map(p => p.code));
+      if (b) flyTo(b, 900, 9);
+      return;
+    }
+    if (near.length === 1) return select(near[0].code);
+    select(hit);   // a country he hasn't been to ("not yet"), or the sea
+  }
   function highlight(code) {
     rowEls.forEach((el, k) => el.classList.toggle('hot', k === code && k !== selected));
     if (!hlPath || code === hlCode) return;   // same country: nothing to redraw
     hlCode = code;
-    const f = code && featureOf.get(code), p = code && visited.get(code);
-    if (!f || (p && p.small)) { hlPath.style('display', 'none'); return; }
-    hlPath.attr('d', dOf(code)).classed('visited', !!p).style('display', null);
+    const f = code && featureOf.get(code);
+    if (!f) { hlPath.style('display', 'none'); return; }
+    hlPath.attr('d', dOf(code)).classed('visited', visited.has(code)).style('display', null);
   }
   function describe(code) {
     const p = visited.get(code), c = byCode.get(code);
     return { p, name: p ? p.name : c ? c.name : '', cont: c ? CONTINENTS[c.cont] : '' };
   }
-  let tipCode, tw = 0, th = 0;
   function showTip(code, ev) {
     const { p, name } = describe(code);
     if (!name) return hideTip();
@@ -975,7 +1140,10 @@ ZWE|716|zimbabwe|af|-20|30|390757|1`;
   function select(code, opts) {
     opts = opts || {};
     selected = code && byCode.has(code) ? code : null;
-    rowEls.forEach((el, k) => el.classList.toggle('on', k === selected));
+    rowEls.forEach((el, k) => {
+      el.classList.toggle('on', k === selected);
+      if (k === selected) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current');
+    });
     if (selected) setContinent(null);
     if (!selected) {
       card.hidden = true;
@@ -984,62 +1152,103 @@ ZWE|716|zimbabwe|af|-20|30|390757|1`;
       return;
     }
     const { p, name, cont } = describe(selected);
-    const f = featureOf.get(selected);
+    // outlined however small it is: a country shown as a dot at the world
+    // view used to get no outline even zoomed right in on it
     if (selPath) {
-      if (f && !(p && p.small)) selPath.attr('d', dOf(selected)).style('display', null); else selPath.style('display', 'none');
+      if (featureOf.has(selected)) selPath.attr('d', dOf(selected)).style('display', null); else selPath.style('display', 'none');
     }
-    card.innerHTML = `<div class="shape${p ? '' : ' not'}" aria-hidden="true">${shapeSVG(selected, 78, 58)}</div>` +
+    const shape = shapeSVG(selected, 78, 58);
+    card.innerHTML = (shape ? `<div class="shape${p ? '' : ' not'}" aria-hidden="true">${shape}</div>` : '') +
       `<div class="txt"><div class="nm">${esc(name)}</div><div class="meta">${esc([cont, p && p.when].filter(Boolean).join(' · '))}</div>` +
       (p ? (p.cities ? `<div class="cities">${esc(p.cities)}</div>` : '') + (p.note ? `<div class="note">${esc(p.note)}</div>` : '')
          : '<div class="not">not yet.</div>') + '</div>';
     card.hidden = false;
-    // fly there; from the list, bring the map into view first
-    const go = () => { const b = boundsOf([selected]); if (b && zoom) flyTo(b, 1100, p && p.small ? 9 : 6); };
-    if (opts.fromList) bringMap(go); else if (p) go();
+    card.scrollTop = 0;
+    said.textContent = [name, cont, p ? '' : 'not yet'].filter(Boolean).join(', ');
+    if (!opts.quiet) track('country-open', { country: name, via: opts.fromList ? 'list' : 'map' });
+    // fly there (from the list, with the map brought into view first), if
+    // this is still the one picked by then
+    const go = () => {
+      if (selected !== code) return;
+      const b = boundsOf([selected]);
+      if (b) flyTo(b, opts.instant ? 0 : 1100, p && p.small ? 9 : 6);
+    };
+    if (opts.fromList) bringMap(go); else if (p || opts.instant) go();
   }
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && (selected || contOn)) { select(null); setContinent(null); if (zoom) flyTo([[0, 0], [W, H]], 900, 1); }
+    if (e.key !== 'Escape') return;
+    if (selected || contOn || (T && T.k > 1.001)) { select(null); setContinent(null); flyTo([[0, 0], [W, H]], 900, 1); }
   });
 
   /* ---------------- the continents ---------------- */
   // the list's headings fly the map to that continent; again, back out
-  let contOn = null;
   function setContinent(cont) {
     contOn = cont;
-    headEls.forEach((h, k) => h.classList.toggle('on', k === cont));
+    headEls.forEach((h, k) => { h.classList.toggle('on', k === cont); h.setAttribute('aria-pressed', k === cont ? 'true' : 'false'); });
+  }
+  function flyContinent(cont, dur) {
+    const bb = cont && boundsOf(places.filter(p => p.cont === cont).map(p => p.code));
+    if (bb) flyTo(bb, dur, 6); else flyTo([[0, 0], [W, H]], dur, 1);
   }
   function showContinent(cont) {
-    const on = contOn !== cont;
+    const now = contOn !== cont ? cont : null;
     select(null);
-    setContinent(on ? cont : null);
-    bringMap(() => {
-      if (!zoom) return;
-      const bb = on && boundsOf(places.filter(p => p.cont === cont).map(p => p.code));
-      if (bb) flyTo(bb, 1200, 6); else flyTo([[0, 0], [W, H]], 1000, 1);
-    });
+    setContinent(now);
+    userMoved = true;
+    bringMap(() => { if (contOn === now) flyContinent(now, now ? 1200 : 1000); });
   }
 
-  /* ---------------- the buttons ---------------- */
-  document.getElementById('zin').addEventListener('click', () => zoom && frame.transition().duration(350).call(zoom.scaleBy, 1.8));
-  document.getElementById('zout').addEventListener('click', () => zoom && frame.transition().duration(350).call(zoom.scaleBy, 1 / 1.8));
-  document.getElementById('zall').addEventListener('click', () => { setContinent(null); zoom && flyTo([[0, 0], [W, H]], 900, 1); });
+  /* ---------------- the buttons, and the keyboard ---------------- */
+  // Each press zooms on from where the last one was heading: pressed
+  // quickly, each used to start from halfway through the one before, and
+  // three presses came to less than two.
+  let aimK = 1, aimUntil = 0;
+  function zoomBy(f) {
+    if (!zoom) return;
+    userMoved = true;
+    const now = performance.now();
+    aimK = Math.max(1, Math.min(14, (now < aimUntil ? aimK : T.k) * f));
+    aimUntil = now + 350;
+    frame.transition().duration(reduced ? 0 : 350).call(zoom.scaleTo, aimK);
+  }
+  // (gone if the map didn't load: its message replaces them)
+  const onClick = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+  onClick('zin', () => zoomBy(1.8));
+  onClick('zout', () => zoomBy(1 / 1.8));
+  onClick('zall', () => { select(null); setContinent(null); flyTo([[0, 0], [W, H]], 900, 1); });
+  // the map itself takes the keyboard: arrows move it, + and − zoom
+  wrap.addEventListener('keydown', e => {
+    if (!zoom || e.target.closest('button')) return;
+    const step = 90, move = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key];
+    if (move) {
+      e.preventDefault(); userMoved = true;
+      frame.transition().duration(reduced ? 0 : 250).call(zoom.translateBy, move[0] / T.k, move[1] / T.k);
+    } else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomBy(1.8); }
+    else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomBy(1 / 1.8); }
+  });
 
-  // a new width redraws the map, keeping what's painted and selected
-  let lastW = 0, rt = 0;
+  // A new width (or a phone turned) redraws the map from the borders
+  // already in memory — it used to fetch them again — and puts back what
+  // was picked: the country, or the continent.
+  let lastW = 0, lastTall = false, rt = 0;
   addEventListener('resize', () => {
     clearTimeout(rt);
     rt = setTimeout(() => {
-      if (!features.length || Math.abs(wrap.clientWidth - lastW) < 2) return;
-      lastW = wrap.clientWidth; T = d3.zoomIdentity;
-      fetch('/countries/world.json').then(r => r.json()).then(topo => { build(topo); if (selected) select(selected, {}); });
+      if (!topoData) return;
+      if (Math.abs(wrap.clientWidth - lastW) < 2 && tallFrame() === lastTall) return;
+      lastW = wrap.clientWidth; lastTall = tallFrame();
+      T = d3.zoomIdentity;
+      build();
+      placeLabels();
+      if (selected) select(selected, { instant: true, quiet: true });
+      else if (contOn) flyContinent(contOn, 0);
     }, 200);
   });
-  setTimeout(() => { lastW = wrap.clientWidth; }, 0);
 
   window.COUNTRIES = { places, select };
 })();
 </script>
-<script defer src="/petals.js"></script>
+<script defer src="/petals.js" data-ledges="h1, .gazetteer > h2, .cont .cn"></script>
 
 </body>
 </html>
