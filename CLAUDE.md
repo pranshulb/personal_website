@@ -29,6 +29,7 @@ examined/                   philosophy personality test (old versions in _archiv
 community/                  the community map (see §3)
 gladiator/                  a self-contained satirical site at /gladiator
 morph.html, morph/          morphhouse, a winter-in-a-house page at /morph (own look)
+hmp-morph.html, hmp-morph/  morphhouse if it were a prison, a joke at /hmp-morph (own look)
 piper.html, piper/          hermit crab land, a whimsical page for piper at /piper (own look)
 api/                        Vercel serverless functions
 petals.js                   the home page's falling petals, shared by the subpages
@@ -676,6 +677,28 @@ vercel.json                 routing, headers, proxies
   an existing function the same way. Notes are stored like the compatibility answers (one encrypted blob each under
   `morph-notes/`, so changing `PRIVATE_SECRET` makes them unreadable), read
   at `/morph-notes` behind the private login (linked from /typeshit).
+
+- **hmp morphhouse** (`/hmp-morph`, December 2026): morphhouse in a prison,
+  because he asked for one that was "funny as fuck". Its own look, like
+  `/morph` and `/gladiator` (no cafe.css, petals or firefly); linked from
+  nowhere, and `noindex` for good: it puts real names next to "prisoner".
+  Two voices, and the joke is the gap between them: the host is his own
+  morphhouse copy, nearly word for word, sure this is a residency (serif,
+  lower case); Officer Hadley reads outgoing websites and corrects it in biro
+  (`.lh`, blue capitals). He never notices, she's never charmed, and Keith is
+  the only normal person there. Pink is Baker-Miller pink, which jails paint
+  cells to calm people; green is corridor gloss.
+  Xi, Megan, Elizabeth and Miruna are the real house, in at his word: first
+  names, silly offences only (a knife in a dishwasher, not arson), and no
+  guessed faces, so each hides theirs (box, mosaic, colander, guitar). Keith,
+  Barty and Gerald the starter are invented. Keep both rules for anyone added.
+  The people are SVG symbols (`#c1`…`#c8`), used in the hero, the line-up and
+  the night scene; pupils follow the pointer through `--ex`/`--ey`, which
+  inherit into `<use>`. `your stay` rises when a visitor misbehaves
+  (`report()`: bending the bars, scrolling too fast, leaving the tab, the
+  leave link, which works the second time). The confession form stays in the
+  browser; its card is drawn on a canvas. `hmp-morph/og.png` is the hero at
+  1200x630 with the bars bent.
 
 - **The compatibility form** (October 2026): `/compatibility-form-of-questions`
   is a 62-question form, one question per screen, for people Pranshul

@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hmp morphhouse</title>
+<!-- noindex: it puts a real name next to the word "inmate" -->
+<meta name="robots" content="noindex">
+<meta name="description" content="for three to eleven years, a regular prison on the edge of london is turning into a soft studio for ideas.">
+<meta property="og:title" content="hmp morphhouse">
+<meta property="og:description" content="for three to eleven years, a regular prison on the edge of london is turning into a soft studio for ideas. five of us, one toilet, no real plan.">
+<meta property="og:url" content="https://pranshul.cafe/hmp-morph">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://pranshul.cafe/hmp-morph/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1f5a45">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23ff91af'/><g transform='translate(50,52)' fill='%2314241c'><path d='M0 -8 C-13 -24 -33 -16 -31 1 C-29 12 -10 9 0 -1 Z'/><path d='M0 -8 C13 -24 33 -16 31 1 C29 12 10 9 0 -1 Z'/><path d='M0 1 C-11 11 -27 17 -23 29 C-19 36 -4 29 0 14 Z'/><path d='M0 1 C11 11 27 17 23 29 C19 36 4 29 0 14 Z'/></g><g fill='%23fffaf3' stroke='%2314241c' stroke-width='2'><rect x='16' y='-3' width='8' height='106'/><rect x='46' y='-3' width='8' height='106'/><rect x='76' y='-3' width='8' height='106'/></g></svg>">
+<!--
+
+  oi. who's digging in here.
+
+  if you've come through from barty's side can you put the soil back.
+  - keith
+
+-->
+<!--
+  hmp morphhouse, at /hmp-morph: morphhouse (/morph, morphhouse.co.uk) if it
+  were in a prison. Its own look, like /morph and /gladiator: no cafe.css, no
+  petals, no firefly. Linked from nowhere.
+
+  The joke is two voices. The host is Pranshul's own morphhouse copy, mostly
+  word for word, still certain this is a co-living residency (serif, lower
+  case). Officer Hadley reads outgoing websites and has corrected this one in
+  biro (.lh, blue capitals). Keep them apart: he never notices it's a prison,
+  she never finds it charming. Keith was already in the cell and is the only
+  normal person here. Xi, Megan, Elizabeth and Miruna are the real house, in
+  by first name because Pranshul asked: nobody has drawn their faces (they're
+  all hiding them), and what they're "in for" is silly on purpose. Keep it that
+  way. Keith, Barty and Gerald are made up.
+
+  Pink: Baker-Miller pink (#ff91af), which jails painted cells to calm people
+  down. Green: the gloss paint on the bottom half of every British corridor.
+
+  "your stay" goes up when a visitor misbehaves (report(), near the end).
+  Nothing typed into the form leaves the browser.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Covered+By+Your+Grace&family=IM+Fell+English:ital@0;1&family=Playfair+Display:ital,wght@1,500;1,600&family=Schoolbell&display=swap" rel="stylesheet">
+<script defer src="https://analytics.pranshul.cafe/script.js" data-website-id="fd5100ed-c3c1-4ee0-a84c-9cdf3feaaf1f"></script>
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  :root {
+    --pink:#ff91af; --pink-lo:#f47a9b; --ink:#14241c; --gloss:#1f5a45; --gloss-lo:#17463a; --paint:#f7eddc;
+    --paper:#fffaf3; --carbon:#f9e98a; --biro:#1a2fa8; --red:#c4182b; --chart:#e6ece4;
+    --top:#c5cacb; --jog:#aeb5b7; --ex:0px; --ey:0px;
+    --host:"IM Fell English", Georgia, serif; --disp:"Playfair Display", Georgia, serif;
+    --inst:"Barlow Condensed", "Arial Narrow", sans-serif; --hadley:"Covered By Your Grace", "Comic Sans MS", cursive; --keith:"Schoolbell", "Comic Sans MS", cursive;
+    --gut:clamp(20px, 6vw, 96px);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  [hidden] { display:none!important; }
+  html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  body { font-family:var(--host); font-size:21px; line-height:1.5; color:var(--ink); background:var(--pink); overflow-x:hidden; -webkit-font-smoothing:antialiased; }
+  ::selection { background:var(--carbon); color:var(--ink); }
+  a { color:inherit; text-underline-offset:.18em; }
+  button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+  :focus-visible { outline:3px solid var(--biro); outline-offset:3px; }
+  section { scroll-margin-top:52px; }
+  .wrap { max-width:1240px; margin:0 auto; padding-left:var(--gut); padding-right:var(--gut); }
+  .inst { font-family:var(--inst); font-weight:600; letter-spacing:.01em; }
+  .vh { position:absolute!important; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  h1, h2 { font-family:var(--disp); font-style:italic; font-weight:500; letter-spacing:-.02em; line-height:.98; text-wrap:balance; }
+  h2 { font-size:clamp(44px, 7.4vw, 98px); }
+
+  /* officer hadley, in biro */
+  .lh { font-family:var(--hadley); font-style:normal; color:var(--biro); text-decoration:none; font-size:1.42em; line-height:.95; letter-spacing:.01em; display:inline-block; transform:rotate(-1.6deg); }
+  del { text-decoration:line-through; text-decoration-color:var(--biro); text-decoration-thickness:.11em; }
+  .circ { position:relative; white-space:nowrap; }
+  .circ::after { content:""; position:absolute; inset:-.12em -.36em -.16em; border:2.5px solid var(--biro); border-radius:52% 48% 46% 54% / 58% 44% 56% 42%; transform:rotate(-1.5deg); pointer-events:none; }
+  .js .lh { clip-path:inset(-20% 100% -20% -4%); }
+  .js .lh.in { clip-path:inset(-20% -6% -20% -4%); transition:clip-path .75s cubic-bezier(.3,.1,.4,1) var(--d,.15s); }
+
+  /* the cast */
+  .c { overflow:visible; stroke:var(--ink); stroke-width:5; stroke-linejoin:round; stroke-linecap:round; display:block; }
+  .pup { transform:translate(var(--ex), var(--ey)); }
+  .bd { fill:var(--ink); }
+  .bn { fill:var(--paper); stroke:none; font:700 34px "Barlow Condensed", sans-serif; text-anchor:middle; }
+  .bn.dk { fill:var(--ink); }
+
+  /* ---------- top ---------- */
+  .strip { background:var(--carbon); font-family:var(--inst); font-weight:600; font-size:15px; line-height:1.25; padding:7px var(--gut); display:flex; justify-content:space-between; gap:20px; }
+  .bar { position:sticky; top:0; z-index:30; background:var(--gloss); color:var(--paper); display:flex; align-items:center; gap:26px; height:52px; padding:0 var(--gut); font-size:19px; }
+  .bar .mark { font-family:var(--disp); font-style:italic; font-weight:600; font-size:21px; text-decoration:none; display:flex; align-items:center; gap:9px; margin-right:auto; }
+  .bar .mark svg { width:30px; height:30px; }
+  .bar nav { display:flex; gap:24px; }
+  .bar nav a { text-decoration:none; }
+  .bar nav a:hover { text-decoration:underline; }
+  .stay { font-family:var(--inst); font-weight:600; font-size:18px; background:var(--ink); padding:4px 12px 5px; white-space:nowrap; }
+  .stay b { color:var(--pink); font-weight:700; } .stay i { font-style:normal; }
+  .stay.up { animation:up .5s; }
+  @keyframes up { 30% { transform:translateY(-5px) scale(1.09); } }
+  .bar :focus-visible { outline-color:var(--carbon); }
+
+  /* ---------- the window ---------- */
+  .cage { position:relative; height:min(66vh, 620px); min-height:430px; overflow:hidden; touch-action:pan-y; cursor:grab; user-select:none; -webkit-user-select:none; }
+  .cage:active { cursor:grabbing; }
+  .cage h1 { position:absolute; left:0; right:0; top:4%; text-align:center; font-size:min(18.4vw, 300px); line-height:1; letter-spacing:-.035em; white-space:nowrap; }
+  .caret { position:absolute; left:max(2.4vw, calc(50% - 760px)); top:2.5%; font-size:clamp(34px, 5.4vw, 84px); z-index:3; transform:rotate(-7deg); pointer-events:none; }
+  .peek { position:absolute; left:50%; bottom:0; width:min(1500px, 100vw); transform:translateX(-50%); display:flex; justify-content:space-between; align-items:flex-start; height:var(--ph, 48%); }
+  .peek svg { flex:none; width:calc(var(--k) * clamp(120px, 12.4vw, 180px)); margin-top:var(--y); }
+  #bars { position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; }
+  .pull { position:absolute; right:var(--gut); top:26px; transform:rotate(1.2deg); z-index:3; font-family:var(--inst); font-weight:600; font-size:16px; background:var(--carbon); padding:3px 10px 4px; pointer-events:none; }
+  .dado { background:var(--gloss); color:var(--paper); border-top:10px solid var(--ink); padding:34px 0 46px; }
+  .dado .lh { color:#ffb9cb; }
+  .dado del { text-decoration-color:#ffb9cb; }
+  .tag { font-style:italic; font-size:clamp(23px, 2.5vw, 34px); line-height:1.62; max-width:33em; text-wrap:pretty; }
+  .tag .lh { font-size:1.2em; }
+  .lede { margin-top:26px; max-width:36em; }
+
+  /* ---------- what this is ---------- */
+  .what { padding:clamp(70px, 10vw, 130px) 0 40px; }
+  .pairs { margin-top:44px; display:grid; grid-template-columns:minmax(0, 1.55fr) minmax(0, 1fr); gap:30px 56px; align-items:center; }
+  .pairs p { font-size:clamp(21px, 1.9vw, 25px); text-wrap:pretty; }
+  .pairs .lh { font-size:clamp(30px, 3vw, 42px); justify-self:start; }
+  .itsa { margin-top:58px; }
+  .itsa p { font-style:italic; font-size:clamp(26px, 3.6vw, 48px); line-height:1.25; max-width:20em; }
+  .itsa .lh { font-size:clamp(62px, 12.4vw, 182px); line-height:.86; transform:rotate(-3deg); margin:18px 0 0 -4px; }
+
+  /* ---------- practicalities: his answers, her pen ---------- */
+  .prac { padding:clamp(60px, 8vw, 100px) 0 clamp(80px, 10vw, 130px); }
+  .form { background:var(--paper); border:3px solid var(--ink); transform:rotate(-.5deg); box-shadow:10px 12px 0 var(--pink-lo); }
+  .form header { display:flex; justify-content:space-between; align-items:baseline; gap:20px; padding:18px 26px 14px; border-bottom:3px solid var(--ink); }
+  .form header h2 { font-size:clamp(36px, 4.6vw, 62px); }
+  .form header span { font-size:16px; text-align:right; line-height:1.2; }
+  .cells { display:grid; grid-template-columns:repeat(3, 1fr); }
+  .cells > div { padding:16px 26px 24px; border-right:1.5px solid var(--ink); border-bottom:1.5px solid var(--ink); }
+  .cells > div:nth-child(3n) { border-right:0; }
+  .cells > div:nth-child(n+4) { border-bottom:0; }
+  .cells dt { font-family:var(--inst); font-weight:600; font-size:16px; }
+  .cells dd { margin-top:4px; }
+  .cells .v { font-size:28px; line-height:1.2; }
+  .cells .s { font-style:italic; font-size:19px; line-height:1.45; }
+  .cells dd .lh { font-size:31px; margin-top:8px; }
+  .cells .v .lh { font-size:1.25em; margin:0; }
+
+  /* ---------- a day in the house ---------- */
+  .day { background:var(--gloss); color:var(--paper); padding:clamp(70px, 9vw, 120px) 0; }
+  .day table { width:100%; border-collapse:collapse; margin-top:40px; }
+  .day th { font-family:var(--inst); font-weight:600; font-size:18px; text-align:left; padding:0 0 10px; color:#ffb9cb; }
+  .day td { border-top:1.5px solid rgba(255,250,243,.35); padding:15px 0 17px; vertical-align:baseline; }
+  .day .t { font-family:var(--inst); font-weight:600; font-size:24px; width:4.4em; font-variant-numeric:tabular-nums; }
+  .day .h { font-style:italic; font-size:clamp(21px, 2.1vw, 28px); line-height:1.35; padding-right:48px; width:47%; }
+  .day .i { font-family:var(--inst); font-weight:700; font-size:clamp(23px, 2.5vw, 34px); line-height:1.08; color:var(--carbon); }
+
+  /* ---------- the line-up ---------- */
+  .line { background:var(--chart); padding-top:clamp(56px, 5vw, 72px); --u:max(.76px, min(1.04px, (100vw - 130px) / 1452)); }
+  .line .intro { display:flex; justify-content:space-between; align-items:flex-end; gap:30px 60px; flex-wrap:wrap; }
+  .line .intro p { max-width:20em; }
+  .chart { position:relative; margin-top:30px; height:calc(620 * var(--u)); overflow:hidden; border-top:3px solid var(--ink); border-bottom:12px solid var(--gloss);
+    background:repeating-linear-gradient(to top, rgba(20,36,28,.34) 0 1.5px, transparent 1.5px calc(26.2 * var(--u))); }
+  .chart .cm { position:absolute; left:10px; font-family:var(--inst); font-weight:600; font-size:17px; line-height:1; transform:translateY(-3px); pointer-events:none; z-index:2; background:var(--chart); padding:0 4px; }
+  .rail { position:absolute; inset:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
+  .rail::-webkit-scrollbar { display:none; }
+  .rail ul { list-style:none; display:flex; align-items:flex-end; justify-content:space-between; height:100%; min-width:max-content; max-width:1560px; margin:0 auto; padding:0 34px 0 70px; }
+  .sus { display:block; transform-origin:50% 100%; transition:transform .35s cubic-bezier(.3,1.5,.5,1); }
+  .rail li { margin:0 calc(-9 * var(--u) * var(--m, 1)); }
+  .sus svg { height:calc(356 * var(--u) * var(--k)); width:calc(200 * var(--u) * var(--k)); }
+  .rail li:has([aria-pressed=true]) { position:relative; z-index:2; }
+  .sus:hover { transform:translateY(-8px); }
+  .sus[aria-pressed=true] { transform:translateY(9px) scale(1.09); }
+  .rail li::before { content:""; position:absolute; left:4%; right:4%; bottom:0; height:calc(620 * var(--u)); background:var(--carbon); transform:scaleY(0); transform-origin:50% 100%; transition:transform .3s cubic-bezier(.2,.9,.3,1); }
+  .rail li { position:relative; } .rail li:has([aria-pressed=true])::before { transform:none; }
+  .sus { position:relative; }
+  .sus:focus-visible { outline-offset:-4px; }
+  .file { background:var(--ink); color:var(--paper); padding:40px 0 54px; min-height:340px; }
+  .file .wrap { display:grid; grid-template-columns:auto minmax(0,1.15fr) minmax(0,1fr); gap:24px 56px; align-items:start; }
+  .file .n { font-family:var(--inst); font-weight:700; font-size:clamp(110px, 15vw, 210px); line-height:.76; color:var(--pink); }
+  .file h3 { font-family:var(--disp); font-style:italic; font-weight:500; font-size:clamp(34px, 3.8vw, 52px); line-height:1.05; }
+  .file dl { margin-top:14px; font-family:var(--inst); font-weight:500; font-size:19px; line-height:1.3; }
+  .file dt { color:#9fb3a8; display:inline; } .file dd { display:inline; } .file dl div + div { margin-top:4px; }
+  .file .for { font-size:clamp(23px, 2.2vw, 30px); font-weight:600; line-height:1.18; }
+  .file blockquote { font-style:italic; font-size:clamp(25px, 2.5vw, 34px); line-height:1.28; }
+  .file .lh { color:#a9b8ff; font-size:32px; margin-top:18px; }
+
+  /* ---------- the scrapbook ---------- */
+  .ev { padding:clamp(76px, 10vw, 130px) 0; }
+  .ev h2 .lh { font-size:1.12em; margin-left:.12em; }
+  .bags { margin-top:52px; display:grid; grid-template-columns:repeat(12, 1fr); gap:38px 28px; align-items:start; }
+  .bag { position:relative; background:linear-gradient(115deg, rgba(255,255,255,.62), rgba(255,255,255,.34) 40%, rgba(255,255,255,.6)); border:2px solid rgba(20,36,28,.55); padding:52px 22px 20px; transform:rotate(var(--r,0deg)); }
+  .bag::before { content:attr(data-ref); position:absolute; left:0; right:0; top:0; height:34px; background:var(--red); color:#fff; font:700 18px/34px var(--inst); padding:0 14px; }
+  .bag::after { content:"DO NOT TAMPER"; position:absolute; right:14px; top:0; color:#fff; font:600 14px/35px var(--inst); }
+  .bag .cap { font-style:italic; font-size:20px; line-height:1.35; }
+  .bag .lh { font-size:31px; margin-top:10px; }
+  .bag .lh.after { visibility:hidden; clip-path:inset(-20% 100% -20% -4%); } .bag:has(.prints svg) .lh.after { visibility:visible; clip-path:inset(-20% -6% -20% -4%); transition:clip-path .7s .5s; }
+  .bag svg.pic { display:block; width:100%; height:auto; }
+  .photo { background:var(--paper); padding:12px 12px 8px; border:1.5px solid var(--ink); margin-bottom:12px; }
+  .photo .cap { padding:6px 4px 2px; }
+  .note { background:#d9efde; padding:20px; font-style:italic; font-size:25px; line-height:1.35; }
+  .note .blank { display:inline-block; min-width:2.7em; border-bottom:2px solid var(--ink); text-align:center; line-height:.9; }
+  .note .blank .lh { margin:0; font-size:1.35em; }
+  .list { background:var(--paper); padding:18px 20px; font-size:22px; font-style:italic; line-height:1.55; border:1px solid #cbbfae; }
+  .tick { border:3px dashed var(--gloss); background:var(--paper); padding:18px; text-align:center; color:var(--gloss); font-size:22px; line-height:1.3; }
+  .tick b { font-family:var(--disp); font-style:italic; font-size:40px; font-weight:600; display:block; line-height:1.1; }
+  .prints { position:relative; display:block; width:100%; height:180px; background:var(--paper); border:2px dashed var(--ink); overflow:hidden; font-style:italic; font-size:22px; }
+  .prints svg { position:absolute; width:58px; height:76px; margin:-38px 0 0 -29px; pointer-events:none; }
+
+  /* ---------- keith ---------- */
+  .keith { background:linear-gradient(90deg, transparent var(--ml), rgba(196,24,43,.5) var(--ml), rgba(196,24,43,.5) calc(var(--ml) + 2px), transparent calc(var(--ml) + 2px)), repeating-linear-gradient(to bottom, transparent 0 46px, #b9cfe6 46px 48px), #fff; --ml:max(26px, calc(50vw - 420px)); font-family:var(--keith); font-size:clamp(25px, 2.5vw, 31px); line-height:48px; padding:48px 0 96px; }
+  .keith .in { max-width:760px; margin-left:calc(var(--ml) + 26px); padding-right:22px; }
+  .keith .hd { font-family:var(--inst); font-weight:600; font-size:18px; display:flex; flex-wrap:wrap; gap:0 36px; }
+  .keith .hd b { font-family:var(--keith); font-weight:400; font-size:27px; margin-left:6px; }
+  .keith p + p { margin-top:48px; }
+  .keith .tight + p { margin-top:0; }
+
+  /* ---------- apply ---------- */
+  .app { padding:clamp(76px, 10vw, 130px) 0; }
+  .app .two { display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:56px; margin-top:34px; align-items:start; }
+  .app .pre { max-width:35em; }
+  .app .pre p + p { margin-top:16px; }
+  .app .pre .lh { font-size:36px; }
+  .f { margin-top:34px; }
+  .f > label, .f > legend, .f .lab { font-size:25px; line-height:1.3; display:block; }
+  .f small { font-size:19px; font-style:italic; display:block; }
+  fieldset { border:0; min-width:0; }
+  .f input[type=text] { width:100%; max-width:25em; font:inherit; font-size:26px; color:var(--ink); background:var(--paper); border:3px solid var(--ink); padding:9px 14px; margin-top:8px; border-radius:0; }
+  .f input::placeholder { color:#7a6d66; font-style:italic; }
+  .crimes { list-style:none; margin-top:14px; border-top:2px solid var(--ink); }
+  .crimes label { display:grid; grid-template-columns:34px 1fr auto; gap:14px; align-items:center; padding:11px 0; border-bottom:2px solid var(--ink); cursor:pointer; line-height:1.3; }
+  .crimes input { appearance:none; -webkit-appearance:none; width:30px; height:30px; background:var(--paper); border:3px solid var(--ink); position:relative; cursor:pointer; border-radius:0; }
+  .crimes input:checked::after { content:"X"; position:absolute; left:3px; top:-16px; font:52px/1 var(--hadley); color:var(--biro); }
+  .crimes em { font-family:var(--inst); font-style:normal; font-weight:600; font-size:19px; visibility:hidden; text-align:right; }
+  .crimes input:checked ~ em { visibility:visible; }
+  .crimes label:hover { background:rgba(255,250,243,.3); }
+  .range { width:100%; max-width:25em; margin-top:14px; accent-color:var(--gloss); height:30px; display:block; }
+  .rv { font-size:26px; font-style:italic; }
+  .go { font-family:var(--disp); font-style:italic; font-weight:600; font-size:32px; background:var(--gloss); color:var(--paper); border:3px solid var(--ink); padding:12px 30px 15px; box-shadow:6px 6px 0 var(--ink); transition:transform .1s, box-shadow .1s; }
+  .go:hover { background:var(--gloss-lo); }
+  .go:active { transform:translate(6px,6px); box-shadow:0 0 0 var(--ink); }
+  .tally { position:sticky; top:84px; background:var(--paper); border:3px solid var(--ink); padding:16px 20px 22px; }
+  .tally .k { font-family:var(--inst); font-weight:600; font-size:18px; }
+  .tally output { display:block; font-family:var(--inst); font-weight:700; font-size:46px; line-height:1; margin:4px 0 6px; }
+  .tally .lh { font-size:30px; }
+  .out { margin-top:40px; display:grid; grid-template-columns:minmax(0, 430px) minmax(0,1fr); gap:56px; align-items:start; }
+  .out canvas { width:100%; height:auto; display:block; border:3px solid var(--ink); box-shadow:10px 12px 0 var(--pink-lo); transform:rotate(-1.2deg); }
+  .out h3 { font-family:var(--disp); font-style:italic; font-weight:500; font-size:clamp(36px, 4.4vw, 60px); line-height:1.04; }
+  .out p { margin-top:16px; max-width:30em; }
+  .out .lh { font-size:36px; margin-top:20px; }
+  .acts { display:flex; flex-wrap:wrap; gap:16px 20px; margin-top:30px; align-items:center; }
+  .acts .go { font-size:24px; padding:9px 22px 12px; }
+  .acts .plain { text-decoration:underline; font-style:italic; }
+
+  /* ---------- outside, at night ---------- */
+  .night { position:relative; background:#0b1f18; color:var(--paper); overflow:hidden; height:940px; --lx:50%; --ly:50%; --lr:150px; }
+  .night .sc { position:absolute; left:50%; top:0; height:100%; width:max(1600px, 100vw); transform:translateX(-50%); }
+  .night .dark { position:absolute; inset:0; background:rgba(6,18,14,.9); -webkit-mask:radial-gradient(circle at var(--lx) var(--ly), transparent 0 var(--lr), #000 calc(var(--lr) * 1.22)); mask:radial-gradient(circle at var(--lx) var(--ly), transparent 0 var(--lr), #000 calc(var(--lr) * 1.22)); }
+  .rope { transform-origin:800px 196px; animation:sway 5.5s ease-in-out infinite alternate; }
+  @keyframes sway { from { transform:rotate(-2.2deg); } to { transform:rotate(2.2deg); } }
+  .night.seen .rope { animation-play-state:paused; }
+  .say { opacity:0; transition:opacity .15s; }
+  .night.seen .say { opacity:1; }
+  .foot { position:absolute; left:0; right:0; bottom:0; z-index:2; display:flex; justify-content:space-between; align-items:flex-end; gap:24px; padding:0 var(--gut) 28px; pointer-events:none; }
+  .foot > * { pointer-events:auto; }
+  .foot p { line-height:1.4; }
+  .foot .sm { font-size:18px; color:#c3d2c9; max-width:24em; }
+  .foot .r { text-align:right; }
+  .foot :focus-visible { outline-color:var(--carbon); }
+
+  /* ---------- the nicking sheet ---------- */
+  .slip { position:fixed; left:22px; bottom:22px; z-index:60; width:min(370px, calc(100vw - 32px)); background:var(--carbon); color:var(--ink); border:2px solid var(--ink); box-shadow:6px 7px 0 rgba(20,36,28,.35); padding:12px 18px 15px; transform:translateY(140%) rotate(3deg); visibility:hidden; transition:transform .4s cubic-bezier(.2,1.2,.4,1), visibility 0s .4s; }
+  .slip.on { transform:rotate(-1.2deg); visibility:visible; transition:transform .4s cubic-bezier(.2,1.2,.4,1); }
+  .slip .h { font-family:var(--inst); font-weight:700; font-size:18px; display:flex; justify-content:space-between; border-bottom:2px solid var(--ink); padding-bottom:4px; }
+  .slip .w { font-family:var(--inst); font-weight:500; font-size:20px; line-height:1.2; margin-top:8px; }
+  .slip .a { font-family:var(--hadley); color:var(--biro); font-size:33px; line-height:1; margin-top:6px; }
+  .slip .p { font-style:italic; font-size:19px; line-height:1.3; margin-top:6px; }
+  .slip .x { position:absolute; right:2px; top:2px; width:40px; height:36px; font:700 20px var(--inst); }
+
+  @media (max-width:960px) {
+    .bar nav a:not(:last-child) { display:none; }
+    .pairs { grid-template-columns:1fr; gap:6px; } .pairs .lh { margin:0 0 26px; }
+    .cells { grid-template-columns:1fr 1fr; }
+    .cells > div, .cells > div:nth-child(3n), .cells > div:nth-child(n+4) { border-right:1.5px solid var(--ink); border-bottom:1.5px solid var(--ink); }
+    .cells > div:nth-child(2n) { border-right:0; } .cells > div:nth-child(n+5) { border-bottom:0; }
+    .file .wrap { grid-template-columns:auto 1fr; } .file .q { grid-column:1 / -1; }
+    .bags { grid-template-columns:repeat(6, 1fr); }
+    .app .two, .out { grid-template-columns:1fr; gap:34px; }
+    .tally { position:sticky; top:auto; bottom:14px; z-index:5; order:2; display:grid; grid-template-columns:1fr auto; align-items:center; gap:0 16px; padding:10px 16px; }
+    .tally output { font-size:30px; margin:0; } .tally .lh { grid-column:1/-1; font-size:25px; }
+  }
+  @media (max-width:640px) {
+    body { font-size:20px; }
+    .strip span:last-child, .bar nav { display:none; }
+    .bar { height:48px; gap:10px; } .bar .mark { font-size:20px; } .stay { font-size:16px; padding:4px 10px 5px; } .stay i { display:none; }
+    .cage { height:400px; min-height:0; }
+    .cage h1 { top:9%; font-size:19.4vw; }
+    .caret { left:4vw; top:3%; font-size:40px; }
+    .peek { --ph:54%; } .peek svg { width:calc(var(--k) * 20.5vw); } .peek svg:nth-child(n+7) { display:none; }
+    .pull { right:14px; top:auto; bottom:10px; font-size:14px; }
+    .cells { grid-template-columns:1fr; } .cells > div, .cells > div:nth-child(3n) { border-right:0; border-bottom:1.5px solid var(--ink)!important; } .cells > div:last-child { border-bottom:0!important; }
+    .form header { flex-direction:column; gap:2px; } .form header span { text-align:left; }
+    .day table, .day tbody, .day tr, .day td { display:block; width:auto!important; } .day thead { display:none; }
+    .day tr { border-top:1.5px solid rgba(255,250,243,.35); padding:14px 0 18px; } .day td { border:0; padding:0; } .day .t { font-size:19px; color:#ffb9cb; } .day .h { padding:0 0 4px; }
+    .rail ul { padding:0 24px 0 60px; }
+    .file .wrap { gap:18px 22px; } .file .n { font-size:104px; }
+    .bags { grid-template-columns:1fr; } .bag { grid-column:auto!important; }
+    .crimes label { grid-template-columns:32px 1fr; } .crimes em { grid-column:2; text-align:left; display:none; } .crimes input:checked ~ em { display:block; }
+    .night { height:1010px; } .foot { flex-direction:column; align-items:flex-start; gap:10px; } .foot .r { text-align:left; }
+    .slip { left:16px; bottom:16px; }
+  }
+  @media (max-width:360px) { .bar { gap:10px; padding:0 14px; } .stay { font-size:16px; padding:4px 9px 5px; } }
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; } *, *::before, *::after { animation:none!important; transition-duration:.01ms!important; transition-delay:0s!important; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <!-- everyone's grey tracksuit. neck at 100,16; feet at 352 -->
+  <g id="legs">
+    <path d="M62 186 L56 334 L95 334 L100 222 L105 334 L144 334 L138 186Z" fill="var(--jog)"/>
+    <path d="M100 222V204M56 322H95M105 322H144" fill="none"/>
+    <path d="M94 334H57C44 336 38 344 40 352H95ZM106 334H143C156 336 162 344 160 352H105Z" fill="#fffaf3"/>
+  </g>
+  <g id="torso">
+    <path d="M78 16C60 20 46 34 43 62L42 194Q100 208 158 194L157 62C154 34 140 20 122 16Q100 32 78 16Z" fill="var(--top)"/>
+    <path d="M43 182Q100 196 157 182M78 16Q100 40 122 16" fill="none"/>
+  </g>
+  <g id="arms">
+    <path d="M52 46C26 74 14 116 22 142C28 158 50 160 72 154L70 130C58 134 50 132 50 122C50 108 58 92 62 80Z" fill="var(--top)"/>
+    <path d="M148 46C174 74 186 116 178 142C172 158 150 160 128 154L130 130C142 134 150 132 150 122C150 108 142 92 138 80Z" fill="var(--top)"/>
+  </g>
+  <g id="hands">
+    <path d="M70 129C80 126 88 130 88 136C94 138 92 146 87 146C88 152 80 157 70 155Z" fill="var(--hand, var(--skin))"/>
+    <path d="M130 129C120 126 112 130 112 136C106 138 108 146 113 146C112 152 120 157 130 155Z" fill="var(--hand, var(--skin))"/>
+  </g>
+  <g id="neck"><path d="M86 -14V20Q100 34 114 20V-14Z" fill="var(--skin)"/></g>
+
+  <!-- pupils move with --ex/--ey, which inherit into <use> -->
+  <g id="eyes"><g fill="#fffaf3" stroke-width="4"><ellipse cx="84" cy="-44" rx="9" ry="8"/><ellipse cx="116" cy="-44" rx="9" ry="8"/></g>
+    <g class="pup" stroke="none" fill="#14241c"><circle cx="84" cy="-44" r="4"/><circle cx="116" cy="-44" r="4"/></g></g>
+
+  <!-- 1 pranshul: behind the card -->
+  <g id="h-pranshul">
+    <circle cx="100" cy="-122" r="13" fill="#ff91af"/>
+    <path d="M56 -56C54 -100 74 -112 100 -112C126 -112 146 -100 144 -56Z" fill="#1f5a45"/>
+    <path d="M84 -108C78 -98 76 -90 76 -78M100 -111V-80M116 -108C122 -98 124 -90 124 -80" fill="none" stroke-width="3"/>
+    <path d="M36 -72L166 -80L170 4L40 12Z" fill="#fffaf3"/>
+    <g transform="rotate(-3.5 103 -34)" stroke="none" fill="#1f8a4c" text-anchor="middle"><text x="103" y="-34" font-size="25" style="font-family:'Playfair Display',serif;font-style:italic;font-weight:600">welcome!!</text>
+    <text x="103" y="-8" font-size="19" style="font-family:'Playfair Display',serif;font-style:italic">✶ ✶ ✶</text></g>
+    <path d="M30 -34C44 -40 52 -34 50 -28C56 -26 54 -18 49 -18C52 -12 46 -6 32 -8ZM174 -42C160 -48 152 -42 154 -36C148 -34 150 -26 155 -26C152 -20 158 -14 172 -16Z" fill="var(--hand)"/>
+  </g>
+
+  <!-- 2 keith: does not fit -->
+  <g id="h-keith">
+    <path d="M60 -30V30H140V-30Z" fill="var(--skin)"/>
+    <path d="M50 -44C40 -50 38 -26 52 -24M150 -44C160 -50 162 -26 148 -24" fill="var(--skin)"/>
+    <path d="M52 -70C52 -112 148 -112 148 -70L150 -18C150 6 128 14 100 14C72 14 50 6 50 -18Z" fill="var(--skin)"/>
+    <path d="M56 -20C58 4 78 12 100 12C122 12 142 4 144 -20C132 -12 122 -14 100 -14C78 -14 68 -12 56 -20Z" fill="#b8a08c" stroke="none" opacity=".55"/>
+    <g fill="#fffaf3" stroke-width="4"><circle cx="87" cy="-48" r="6"/><circle cx="113" cy="-48" r="6"/></g>
+    <g class="pup" stroke="none" fill="#14241c"><circle cx="87" cy="-48" r="3"/><circle cx="113" cy="-48" r="3"/></g>
+    <path d="M72 -58L128 -58" stroke-width="8"/>
+    <path d="M100 -48L93 -30Q100 -24 109 -29" fill="none"/>
+    <path d="M86 -8H114" fill="none"/>
+    <path d="M124 -88L134 -78M131 -90L125 -77" fill="none" stroke-width="3"/>
+  </g>
+
+  <!-- nobody would send him a photo. so: a box, a mosaic, a colander, a guitar -->
+  <g id="roll"><path d="M83 -12V20Q100 34 117 20V-12Z" fill="var(--top)"/><path d="M83 2Q100 10 117 2" fill="none" stroke-width="3"/></g>
+
+  <!-- 3 xi: in the box it came in -->
+  <g id="h-xi">
+    <path d="M38 -104L52 -118H162L156 -104Z" fill="#e0b27a"/>
+    <path d="M156 -104L162 -118V-10L156 6Z" fill="#a87643"/>
+    <rect x="38" y="-104" width="118" height="110" fill="#cf9a5e"/>
+    <path d="M88 -104V-84H106V-104" fill="#efe0c0" stroke-width="3"/>
+    <text x="97" y="-20" text-anchor="middle" fill="#14241c" stroke="none" font-size="21.5" style="font-family:'Barlow Condensed',sans-serif;font-weight:700">DISHWASHER</text>
+    <path d="M52 -8h12M58 -14v12M130 -8h14" fill="none" stroke-width="3"/>
+    <g fill="#14241c"><rect x="64" y="-66" width="26" height="18" rx="2"/><rect x="104" y="-66" width="26" height="18" rx="2"/></g>
+    <g fill="#fffaf3" stroke="none"><circle cx="77" cy="-57" r="7"/><circle cx="117" cy="-57" r="7"/></g>
+    <g class="pup" stroke="none" fill="#14241c"><circle cx="77" cy="-57" r="3.4"/><circle cx="117" cy="-57" r="3.4"/></g>
+  </g>
+
+  <!-- 4 megan: identity protected -->
+  <g id="h-megan"><g stroke="none"><path d="M64 -112h18.6v18.6h-18.6z" fill="#4d5a86"/><path d="M82 -112h18.6v18.6h-18.6z" fill="#363f63"/><path d="M100 -112h18.6v18.6h-18.6z" fill="#363f63"/><path d="M118 -112h18.6v18.6h-18.6z" fill="#4d5a86"/><path d="M46 -94h18.6v18.6h-18.6z" fill="#4d5a86"/><path d="M64 -94h18.6v18.6h-18.6z" fill="#363f63"/><path d="M82 -94h18.6v18.6h-18.6z" fill="#4d5a86"/><path d="M100 -94h18.6v18.6h-18.6z" fill="#363f63"/><path d="M118 -94h18.6v18.6h-18.6z" fill="#363f63"/><path d="M136 -94h18.6v18.6h-18.6z" fill="#4d5a86"/><path d="M46 -76h18.6v18.6h-18.6z" fill="#4d5a86"/><path d="M64 -76h18.6v18.6h-18.6z" fill="#7f8bb5"/><path d="M82 -76h18.6v18.6h-18.6z" fill="#a7b1d2"/><path d="M100 -76h18.6v18.6h-18.6z" fill="#a7b1d2"/><path d="M118 -76h18.6v18.6h-18.6z" fill="#7f8bb5"/><path d="M136 -76h18.6v18.6h-18.6z" fill="#4d5a86"/><path d="M46 -58h18.6v18.6h-18.6z" fill="#363f63"/><path d="M64 -58h18.6v18.6h-18.6z" fill="#a7b1d2"/><path d="M82 -58h18.6v18.6h-18.6z" fill="#7f8bb5"/><path d="M100 -58h18.6v18.6h-18.6z" fill="#7f8bb5"/><path d="M118 -58h18.6v18.6h-18.6z" fill="#a7b1d2"/><path d="M136 -58h18.6v18.6h-18.6z" fill="#363f63"/><path d="M46 -40h18.6v18.6h-18.6z" fill="#7f8bb5"/><path d="M64 -40h18.6v18.6h-18.6z" fill="#a7b1d2"/><path d="M82 -40h18.6v18.6h-18.6z" fill="#c9d0e6"/><path d="M100 -40h18.6v18.6h-18.6z" fill="#c9d0e6"/><path d="M118 -40h18.6v18.6h-18.6z" fill="#a7b1d2"/><path d="M136 -40h18.6v18.6h-18.6z" fill="#7f8bb5"/><path d="M46 -22h18.6v18.6h-18.6z" fill="#7f8bb5"/><path d="M64 -22h18.6v18.6h-18.6z" fill="#a7b1d2"/><path d="M82 -22h18.6v18.6h-18.6z" fill="#363f63"/><path d="M100 -22h18.6v18.6h-18.6z" fill="#363f63"/><path d="M118 -22h18.6v18.6h-18.6z" fill="#a7b1d2"/><path d="M136 -22h18.6v18.6h-18.6z" fill="#7f8bb5"/><path d="M64 -4h18.6v18.6h-18.6z" fill="#7f8bb5"/><path d="M82 -4h18.6v18.6h-18.6z" fill="#a7b1d2"/><path d="M100 -4h18.6v18.6h-18.6z" fill="#a7b1d2"/><path d="M118 -4h18.6v18.6h-18.6z" fill="#7f8bb5"/></g></g>
+
+  <!-- 5 elizabeth: veteran of the oat milk -->
+  <g id="h-elizabeth">
+    <path d="M78 -108H122L116 -92H84Z" fill="#aab4b7"/>
+    <path d="M40 -26C22 -30 20 -8 42 -8M160 -26C178 -30 180 -8 158 -8" fill="none" stroke-width="9"/>
+    <path d="M44 -8C40 -70 60 -98 100 -98C140 -98 160 -70 156 -8Z" fill="#cfd7d9"/>
+    <path d="M36 -10H164V6H36Z" fill="#aab4b7"/>
+    <g fill="#14241c" stroke="none"><circle cx="100" cy="-84" r="4"/><circle cx="80" cy="-78" r="4"/><circle cx="120" cy="-78" r="4"/><circle cx="64" cy="-62" r="4"/><circle cx="100" cy="-66" r="4"/><circle cx="136" cy="-62" r="4"/><circle cx="58" cy="-40" r="4"/><circle cx="142" cy="-40" r="4"/><circle cx="100" cy="-44" r="4"/><circle cx="70" cy="-22" r="4"/><circle cx="90" cy="-22" r="4"/><circle cx="110" cy="-22" r="4"/><circle cx="130" cy="-22" r="4"/></g>
+    <g fill="#fffaf3"><circle cx="80" cy="-46" r="10"/><circle cx="120" cy="-46" r="10"/></g>
+    <g class="pup" stroke="none" fill="#14241c"><circle cx="80" cy="-46" r="4"/><circle cx="120" cy="-46" r="4"/></g>
+  </g>
+
+  <!-- 6 miruna: one more, then bed -->
+  <g id="h-miruna">
+    <g transform="rotate(14 100 -40)">
+      <path d="M92 20H108V132H92Z" fill="#7a4632"/><path d="M96 20V130M100 20V130M104 20V130" fill="none" stroke-width="1.5"/>
+      <path d="M90 130H110L114 160H86Z" fill="#14241c"/>
+      <path d="M100 34C70 34 56 16 62 -4C66 -16 66 -24 58 -36C42 -62 60 -112 100 -112C140 -112 158 -62 142 -36C134 -24 134 -16 138 -4C144 16 130 34 100 34Z" fill="#d9893b"/>
+      <path d="M80 -86H120" stroke-width="8"/>
+      <circle cx="100" cy="-34" r="22" fill="#14241c"/>
+      <path d="M96 -86V20M100 -86V20M104 -86V20" fill="none" stroke-width="1.5"/>
+      <circle cx="100" cy="-34" r="13" fill="#fffaf3" stroke="none"/>
+      <g class="pup" stroke="none" fill="#14241c"><circle cx="100" cy="-34" r="6"/></g>
+    </g>
+  </g>
+
+  <!-- 7 barty: has never seen a tunnel -->
+  <g id="h-barty">
+    <path d="M58 -40C48 -44 48 -20 62 -22M142 -40C152 -44 152 -20 138 -22" fill="var(--skin)"/>
+    <path d="M60 -56C60 -104 140 -104 140 -56C140 -10 120 8 100 8C80 8 60 -10 60 -56Z" fill="var(--skin)"/>
+    <path d="M58 -56C52 -106 92 -116 100 -104C112 -118 150 -104 142 -56C134 -76 120 -82 100 -82C80 -82 66 -76 58 -56Z" fill="#3b2a20"/>
+    <path d="M60 -72Q100 -92 140 -72" fill="none" stroke="#1f5a45" stroke-width="9"/>
+    <circle cx="100" cy="-84" r="13" fill="#f9e98a"/><circle cx="100" cy="-84" r="5" fill="#fffaf3" stroke-width="3"/>
+    <g fill="#fffaf3"><circle cx="80" cy="-42" r="16"/><circle cx="120" cy="-42" r="16"/></g><path d="M96 -42H104" fill="none"/>
+    <g class="pup" stroke="none" fill="#14241c"><circle cx="82" cy="-41" r="5"/><circle cx="118" cy="-41" r="5"/></g>
+    <path d="M84 -8Q100 0 118 -12" fill="none"/>
+    <path d="M66 -18C74 -26 84 -20 78 -14C84 -8 70 -4 68 -10ZM122 -22C134 -28 138 -14 130 -10C126 -6 118 -14 122 -22ZM92 -70C100 -76 108 -68 100 -64Z" fill="#6d4524" stroke="none"/>
+  </g>
+
+  <!-- 8 gerald -->
+  <g id="h-gerald">
+    <path d="M52 -84C46 -76 46 -60 46 -50V0C46 14 54 20 66 20H134C146 20 154 14 154 0V-50C154 -60 154 -76 148 -84Z" fill="#fffaf3"/>
+    <path class="dough" d="M49 -30C60 -42 70 -26 84 -36C98 -46 108 -28 122 -38C136 -46 144 -34 151 -38V0C151 12 144 17 134 17H66C56 17 49 12 49 0Z" fill="#ecd9ae" stroke-width="4"/>
+    <g class="bub" fill="#fffaf3" stroke-width="3"><circle cx="70" cy="-8" r="6"/><circle cx="96" cy="-20" r="4"/><circle cx="120" cy="-4" r="8"/><circle cx="86" cy="6" r="3"/><circle cx="138" cy="-22" r="4"/></g>
+    <path d="M42 -88C36 -104 60 -118 100 -118C140 -118 164 -104 158 -88L166 -74C150 -84 140 -70 128 -78C116 -68 104 -82 92 -74C78 -68 68 -82 56 -74C48 -72 42 -78 34 -72Z" fill="#ff91af"/>
+    <path d="M46 -88Q100 -78 154 -88" fill="none" stroke="#1f5a45" stroke-width="6"/>
+    <path d="M60 -58V-6" stroke="#fff" stroke-width="7" opacity=".9"/>
+  </g>
+
+  <!-- the eight of them, whole -->
+  <g id="c1"><use href="#roll"/><use href="#legs"/><use href="#torso"/><path d="M50 46C28 50 16 30 26 -6L46 -4C44 16 52 26 66 34ZM150 46C172 50 186 26 178 -14L158 -12C160 12 150 24 134 34Z" fill="var(--top)"/><use href="#h-pranshul" style="--hand:#ff91af"/><text class="bn dk" x="100" y="124">1</text></g>
+  <g id="c2"><use href="#legs"/><use href="#torso"/><use href="#h-keith"/><use href="#arms"/><path d="M78 108C74 126 76 146 86 154H116C126 144 124 126 122 110Q100 118 78 108Z" fill="#d98d6a"/><ellipse cx="100" cy="109" rx="22" ry="6" fill="#7a4632"/><path d="M80 128Q98 136 122 124" fill="none" stroke="#fffaf3"/><use href="#hands"/><text class="bn dk" style="font-size:26px" x="130" y="76">2</text></g>
+  <g id="c3"><use href="#roll"/><use href="#legs"/><use href="#torso"/><use href="#h-xi"/><use href="#arms"/><g transform="translate(0 0)"><rect class="bd" x="62" y="100" width="76" height="52" rx="3"/><text class="bn" x="100" y="138">3</text></g><use href="#hands" style="--hand:#f9d648"/></g>
+  <g id="c4"><use href="#roll"/><use href="#legs"/><use href="#torso"/><use href="#h-megan"/><use href="#arms"/><g transform="translate(0 0)"><rect class="bd" x="62" y="100" width="76" height="52" rx="3"/><text class="bn" x="100" y="138">4</text></g><use href="#hands" style="--hand:#ff91af"/></g>
+  <g id="c5"><use href="#roll"/><use href="#legs"/><use href="#torso"/><use href="#h-elizabeth"/><use href="#arms"/><path d="M76 92L88 72H112L124 92V152H76Z" fill="#fffaf3"/><path d="M76 92H124M88 72V64H112V72" fill="none"/><text class="bn dk" style="font-size:27px" x="100" y="121">OAT</text><use href="#hands" style="--hand:#f9d648"/><text class="bn dk" style="font-size:26px" x="100" y="178">5</text></g>
+  <g id="c6"><use href="#roll"/><use href="#legs"/><use href="#torso"/><text class="bn dk" style="font-size:28px" x="126" y="172">6</text><use href="#h-miruna"/><path d="M52 46C28 60 14 40 24 6C28 -8 36 -14 48 -18L60 0C52 6 52 18 66 30ZM148 46C172 70 172 108 146 132C130 142 110 146 92 140L94 118C110 120 126 114 130 104C134 94 134 86 134 78Z" fill="var(--top)"/><path d="M44 -22C56 -28 68 -22 68 -12C68 -2 60 4 50 2C40 0 36 -14 44 -22ZM96 116C82 114 72 122 74 132C76 144 90 146 98 140Z" fill="#c4182b"/></g>
+  <g id="c7"><use href="#neck"/><use href="#legs"/><use href="#torso"/><use href="#h-barty"/><use href="#arms"/><g transform="translate(0 0)"><rect class="bd" x="62" y="100" width="76" height="52" rx="3"/><text class="bn" x="100" y="138">7</text></g><use href="#hands"/><path d="M40 330C52 318 60 334 50 342ZM126 300C140 292 146 312 132 316ZM60 60C74 52 84 68 70 74ZM128 170C140 166 146 180 134 184Z" fill="#6d4524" stroke="none"/></g>
+  <g id="c8"><g transform="translate(0 158)"><path d="M52 24L36 194M148 24L164 194M70 24L66 194M130 24L134 194M48 120H152" fill="none" stroke-width="8"/><rect x="40" y="18" width="120" height="16" rx="4" fill="#d9893b"/><use href="#h-gerald"/><g transform="translate(0 -128)"><rect class="bd" x="72" y="112" width="56" height="36" rx="3"/><text class="bn" style="font-size:26px" x="100" y="139">8</text></g></g></g>
+</defs></svg>
+
+
+<div class="strip"><span>OUTGOING WEBSITE. READ AND CORRECTED BY STAFF BEFORE RELEASE.</span><span>SO L. HADLEY, B WING</span></div>
+
+<div class="bar">
+  <a class="mark" href="#top">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(46 46) scale(1.15)" fill="#ff91af"><path d="M0 -8C-13 -24 -33 -16 -31 1C-29 12 -10 9 0 -1Z"/><path d="M0 -8C13 -24 33 -16 31 1C29 12 10 9 0 -1Z"/><path d="M0 1C-11 11 -27 17 -23 29C-19 36 -4 29 0 14Z"/><path d="M0 1C11 11 27 17 23 29C19 36 4 29 0 14Z"/></g><path d="M58 72q12 -2 16 8" fill="none" stroke="#fffaf3" stroke-width="4" stroke-dasharray="5 3"/><circle cx="82" cy="86" r="11" fill="#14241c" stroke="#fffaf3" stroke-width="3"/></svg>
+    morphhouse</a>
+  <nav aria-label="sections"><a href="#practicalities">practicalities</a><a href="#who">who</a><a href="#scrapbook">the scrapbook</a><a href="#inside">come inside →</a></nav>
+  <span class="stay" id="stay"><i>your </i>stay: <b>1 day</b></span>
+</div>
+
+<main id="top">
+
+<section aria-label="morphhouse">
+  <div class="cage" id="cage">
+    <span class="lh caret" aria-hidden="true">HMP<br>&nbsp;‸</span>
+    <h1><span class="vh">hmp </span>morphhouse</h1>
+    <div class="peek" id="peek" aria-hidden="true">
+      <svg class="c" style="--k:0.98;--y:34px" viewBox="0 -134 200 330"><use href="#c5"/></svg>
+      <svg class="c" style="--k:1;--y:22px" viewBox="0 -134 200 330"><use href="#c1"/></svg>
+      <svg class="c" style="--k:1;--y:30px" viewBox="0 -134 200 330"><use href="#c3"/></svg>
+      <svg class="c" style="--skin:#e8b796;--k:1.5;--y:12px" viewBox="0 -134 200 330"><use href="#c2"/></svg>
+      <svg class="c" style="--k:1;--y:36px" viewBox="0 -134 200 330"><use href="#c6"/></svg>
+      <svg class="c" style="--k:1.02;--y:40px" viewBox="0 -134 200 330"><use href="#c4"/></svg>
+      <svg class="c" style="--skin:#fff;--k:0.86;--y:-34px" viewBox="0 -134 200 330"><use href="#c8"/></svg>
+      <svg class="c" style="--skin:#e2ab84;--k:0.8;--y:92px" viewBox="0 -134 200 330"><use href="#c7"/></svg>
+    </div>
+    <svg id="bars" aria-hidden="true"></svg>
+    <span class="pull" id="pull" aria-hidden="true">PLEASE DO NOT BEND THE BARS</span>
+  </div>
+  <div class="dado"><div class="wrap">
+    <p class="tag">22 december – <del>10 january</del> <ins class="lh">2041</ins> (visitors welcome!) <ins class="lh">THURSDAYS, THROUGH THE GLASS</ins> · outskirts of east london · <del>4-5 people</del> <ins class="lh">612</ins> · fully funded accommodation · <del>hosted by</del> <ins class="lh">NOT IN CHARGE:</ins> pranshul</p>
+    <p class="lede">for three to eleven years, a regular prison on the edge of london is turning into a soft studio for ideas. five of us, one toilet, no real plan. <ins class="lh">THERE WAS A PLAN. WE FOUND IT IN THE MATTRESS.</ins></p>
+  </div></div>
+</section>
+
+<section class="what" aria-labelledby="h-what"><div class="wrap">
+  <h2 id="h-what">what this is</h2>
+  <div class="pairs">
+    <p>last winter i had a hunch: put eight curious people in one house for three weeks and get out of the way, and something would happen. something did.</p>
+    <ins class="lh">IT TOOK THE JURY FOUR HOURS.</ins>
+    <p>so this year the house is a bit bigger! people writing on the walls, reading on the top bunk, going for cold walks, and going down <span class="circ">holes</span> together.</p>
+    <ins class="lh">WHAT HOLES.</ins>
+    <p>there is no strict programme. just gentle structure, shared meals, and a group of people each tending to something that matters to them.</p>
+    <ins class="lh">THERE IS AN EXTREMELY STRICT PROGRAMME. IT'S BOLTED TO THE WALL.</ins>
+    <p>it's meant to be an interdisciplinary house. most of us are on our third disciplinary.</p>
+    <ins class="lh">YOU'VE BEEN HERE TWO DAYS.</ins>
+    <p>it's not a tech “builder house”, though. the last person to build anything was barty, who built a tunnel and came up in our kitchen. honestly, a lovely project. he talked to users, found a real need (out), and shipped in eleven weeks. but he was building in public, which is how they found it.</p>
+    <ins class="lh">HE DID A NEWSLETTER.</ins>
+    <p>join us for however long you can: a week, a couple of years, or even for life! we would love to have you.</p>
+    <ins class="lh">IT ISN'T UP TO HIM.</ins>
+  </div>
+  <div class="itsa">
+    <p>it isn't a retreat, or an incubator, or a co-living startup.</p>
+    <ins class="lh">IT'S A PRISON, PRANSHUL.</ins>
+  </div>
+</div></section>
+
+<section class="prac" id="practicalities" aria-labelledby="h-prac"><div class="wrap">
+  <div class="form">
+    <header><h2 id="h-prac">practicalities</h2><span class="inst">FORM MH-6 (ACCOMMODATION)<br>TO BE COMPLETED BY THE <del>HOST</del> PRISONER</span></header>
+    <dl class="cells">
+      <div><dt>dates</dt>
+        <dd class="v">22 december → <del>10 january</del> <ins class="lh">2041</ins></dd>
+        <dd class="s">you don't have to stay the whole time: a week or even a day works.</dd>
+        <dd><ins class="lh">ASK BARTY HOW THAT WENT.</ins></dd></div>
+      <div><dt>place</dt>
+        <dd class="v">outskirts of east london</dd>
+        <dd class="s">exact address shared after <del>acceptance</del>. quiet enough to think, reachable by public transport.</dd>
+        <dd><ins class="lh">SENTENCING. AND IT'S A VAN.</ins></dd></div>
+      <div><dt>people</dt>
+        <dd class="v"><del>4–5</del> <ins class="lh">612</ins> residents</dd>
+        <dd class="s">shared rooms. i'll try to match needs and rhythms.</dd>
+        <dd><ins class="lh">KEITH HAS ONE NEED. IT'S SILENCE.</ins></dd></div>
+      <div><dt>money</dt>
+        <dd class="v">fully funded accommodation</dd>
+        <dd class="s">no rent! we share groceries and basics.</dd>
+        <dd><ins class="lh">THE ONLY TRUE THING ON THIS WEBSITE.</ins></dd></div>
+      <div><dt>rhythm</dt>
+        <dd class="v">days for making, nights for sharing</dd>
+        <dd class="s">loose co-working, check-ins, optional walks and games. not a grind culture space.</dd>
+        <dd><ins class="lh">DAYS FOR MAKING NUMBER PLATES. NIGHTS FOR SHARING A TOILET.</ins></dd></div>
+      <div><dt>house norms</dt>
+        <dd class="v">clean, gentle, low-drama</dd>
+        <dd class="s">shared chores, quiet-ish nights, respect for energy levels.</dd>
+        <dd><ins class="lh">THERE WAS ONE RIOT. IT WAS ABOUT OAT MILK.</ins></dd></div>
+    </dl>
+  </div>
+</div></section>
+
+<section class="day" aria-labelledby="h-day"><div class="wrap">
+  <h2 id="h-day">a day in the house</h2>
+  <table>
+    <thead><tr><th scope="col">time</th><th scope="col">what pranshul calls it</th><th scope="col">what it is</th></tr></thead>
+    <tbody>
+      <tr><td class="t">06:45</td><td class="h">a gentle check-in. someone comes round and says each of our names</td><td class="i">ROLL CALL</td></tr>
+      <tr><td class="t">07:30</td><td class="h">silent breakfast</td><td class="i">NOBODY IS SPEAKING TO MIRUNA</td></tr>
+      <tr><td class="t">09:00</td><td class="h">maker time</td><td class="i">LAUNDRY</td></tr>
+      <tr><td class="t">11:00</td><td class="h">digital detox</td><td class="i">WE HAVE YOUR PHONES</td></tr>
+      <tr><td class="t">12:30</td><td class="h">a long communal lunch, plant-forward</td><td class="i">POTATO. ELEVEN MINUTES</td></tr>
+      <tr><td class="t">14:00</td><td class="h">walking meditation</td><td class="i">YARD. CLOCKWISE</td></tr>
+      <tr><td class="t">15:30</td><td class="h">one-to-ones with a mentor</td><td class="i">YOUR SOLICITOR. HE'S WORRIED TOO</td></tr>
+      <tr><td class="t">17:00</td><td class="h">feedback circle. everyone shares one word</td><td class="i">PAROLE BOARD. ALL THE SAME WORD</td></tr>
+      <tr><td class="t">19:00</td><td class="h">we hold a really firm boundary around our evenings</td><td class="i">THE DOOR</td></tr>
+      <tr><td class="t">22:00</td><td class="h">candlelit journalling</td><td class="i">LIGHTS OUT. GIVE ME THE CANDLE</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="line" id="who" aria-labelledby="h-who">
+  <div class="wrap intro">
+    <h2 id="h-who">the <del>five</del> <ins class="lh">8</ins> of us</h2>
+    <p>everyone who said <del>yes to a slightly strange idea</del> <ins class="lh">GUILTY.</ins> nobody would send me a photo.<br><span class="inst">PICK ONE. TAKE YOUR TIME. THEY CAN'T SEE YOU.</span></p>
+  </div>
+  <div class="chart" id="chart">
+    <div class="rail" id="rail"><ul>
+          <li><button type="button" class="sus" data-n="1" aria-pressed="false"><svg class="c" style="--k:1" viewBox="0 0 200 356" aria-hidden="true"><use href="#c1"/></svg><span class="vh">number 1, pranshul, step forward</span></button></li>
+          <li><button type="button" class="sus" data-n="2" aria-pressed="false"><svg class="c" style="--skin:#e8b796;--k:1.36" viewBox="0 0 200 356" aria-hidden="true"><use href="#c2"/></svg><span class="vh">number 2, keith, step forward</span></button></li>
+          <li><button type="button" class="sus" data-n="3" aria-pressed="false"><svg class="c" style="--k:0.98" viewBox="0 0 200 356" aria-hidden="true"><use href="#c3"/></svg><span class="vh">number 3, xi, step forward</span></button></li>
+          <li><button type="button" class="sus" data-n="4" aria-pressed="false"><svg class="c" style="--k:1.02" viewBox="0 0 200 356" aria-hidden="true"><use href="#c4"/></svg><span class="vh">number 4, megan, step forward</span></button></li>
+          <li><button type="button" class="sus" data-n="5" aria-pressed="false"><svg class="c" style="--k:0.97" viewBox="0 0 200 356" aria-hidden="true"><use href="#c5"/></svg><span class="vh">number 5, elizabeth, step forward</span></button></li>
+          <li><button type="button" class="sus" data-n="6" aria-pressed="false"><svg class="c" style="--k:1" viewBox="0 0 200 356" aria-hidden="true"><use href="#c6"/></svg><span class="vh">number 6, miruna, step forward</span></button></li>
+          <li><button type="button" class="sus" data-n="7" aria-pressed="false"><svg class="c" style="--skin:#e2ab84;--k:0.66" viewBox="0 0 200 356" aria-hidden="true"><use href="#c7"/></svg><span class="vh">number 7, barty, step forward</span></button></li>
+          <li><button type="button" class="sus" data-n="8" aria-pressed="false"><svg class="c" style="--skin:#fff;--k:0.8" viewBox="0 0 200 356" aria-hidden="true"><use href="#c8"/></svg><span class="vh">number 8, gerald, step forward</span></button></li>
+    </ul></div>
+  </div>
+  <div class="file"><div class="wrap" id="file" aria-live="polite"></div></div>
+</section>
+
+<section class="ev" id="scrapbook" aria-labelledby="h-ev"><div class="wrap">
+  <h2 id="h-ev">the <del>scrapbook</del> <ins class="lh">EVIDENCE</ins></h2>
+  <div class="bags">
+    <div class="bag" data-ref="MH/01" style="grid-column:span 5;--r:-1deg">
+      <svg class="pic" viewBox="0 0 420 150" role="img" aria-label="a kitchen knife, a little cloudy"><g stroke="#14241c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M14 92C60 40 160 34 266 36V96Z" fill="#dfe5e4"/><path d="M60 80C120 70 190 68 258 70" fill="none" stroke-width="2.5" opacity=".45"/><path d="M262 34H396C408 36 410 58 398 66L286 76V98H262Z" fill="#2b2320"/></g><g fill="#fffaf3" stroke="#14241c" stroke-width="2.5"><circle cx="296" cy="54" r="5"/><circle cx="336" cy="52" r="5"/><circle cx="376" cy="50" r="5"/></g><g fill="none" stroke="#8fa09b" stroke-width="2.5"><ellipse cx="118" cy="68" rx="13" ry="8"/><ellipse cx="172" cy="54" rx="8" ry="5"/><ellipse cx="214" cy="80" rx="15" ry="7"/><ellipse cx="78" cy="82" rx="6" ry="4"/></g></svg>
+      <p class="cap">the good knife</p>
+      <ins class="lh">70 DEGREES. NEXT TO THE FORKS. I'VE SEEN A LOT IN THIS JOB.</ins>
+    </div>
+    <div class="bag" data-ref="MH/02" style="grid-column:span 4;--r:1.4deg">
+      <div class="note">someone built a <span class="blank"><ins class="lh">HOLE</ins></span> in the spare room &amp; wouldn't explain it till day five</div>
+      <ins class="lh">ON DAY FIVE HE WAS IN ROMFORD.</ins>
+    </div>
+    <div class="bag" data-ref="MH/03" style="grid-column:span 3;--r:-1.6deg">
+      <div class="tick">★ <b>admit one</b> ★<br>open mic, night six</div>
+      <ins class="lh">THEY ADMITTED ALL OF IT.</ins>
+    </div>
+    <div class="bag" data-ref="MH/04" style="grid-column:span 4;--r:1deg">
+      <div class="photo">
+        <svg class="pic" viewBox="0 0 360 300" role="img" aria-label="a snowman in the prison yard, wearing barty's glasses, headtorch and jumper"><rect width="360" height="300" fill="#bcd0d6"/><path d="M0 40H360V176H0Z" fill="#8f7f86"/><path d="M0 66H360M0 94H360M0 122H360M0 150H360M40 40V66M120 40V66M200 40V66M280 40V66M80 66V94M160 66V94M240 66V94M320 66V94M40 94V122M120 94V122M200 94V122M280 94V122M80 122V150M160 122V150M240 122V150M320 122V150" stroke="#76676e" stroke-width="3"/><path d="M0 40C20 20 40 60 60 40S100 20 120 40S160 60 180 40S220 20 240 40S280 60 300 40S340 20 360 40" fill="none" stroke="#14241c" stroke-width="3"/><path d="M0 178C90 160 250 168 360 180V300H0Z" fill="#fffaf3"/><g stroke="#14241c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M116 262C100 214 124 172 180 172C236 172 260 214 244 262C230 282 130 282 116 262Z" fill="#c5cacb"/><path d="M122 214L74 186M74 186l-14 -2M74 186l-4 -14M238 214L288 190M288 190l14 0M288 190l4 -13" fill="none"/><circle cx="180" cy="128" r="50" fill="#fffaf3"/><path d="M132 112Q180 82 228 112" fill="none" stroke="#1f5a45" stroke-width="10"/><circle cx="180" cy="96" r="12" fill="#f9e98a"/><g fill="#fffaf3"><circle cx="160" cy="130" r="15"/><circle cx="200" cy="130" r="15"/></g><path d="M175 130h10" /><path d="M180 144l34 8l-32 6z" fill="#e8772e"/></g><g fill="#14241c"><circle cx="160" cy="130" r="4.5"/><circle cx="200" cy="130" r="4.5"/><path d="M160 164l5 5M172 169l5 2M186 171l5 -1M198 167l4 -4" stroke="#14241c" stroke-width="5" stroke-linecap="round"/><text x="180" y="240" text-anchor="middle" style="font:700 44px 'Barlow Condensed',sans-serif">7</text></g><g fill="#c9d3d6"><ellipse cx="300" cy="262" rx="9" ry="5"/><ellipse cx="318" cy="242" rx="8" ry="4"/><ellipse cx="330" cy="222" rx="7" ry="4"/><ellipse cx="344" cy="206" rx="6" ry="3"/></g></svg>
+        <p class="cap">first snow. day 11, everyone outside</p>
+      </div>
+      <ins class="lh">EVERYONE <span class="circ">OUTSIDE?</span> RECOUNTED. SIX, A JAR, AND THIS.</ins>
+    </div>
+    <div class="bag" data-ref="MH/05" style="grid-column:span 4;--r:-.8deg">
+      <div class="list">things we argued about:<br><span class="circ">free will</span> · the good knife<br>oat milk (ongoing) · whether any of this counted as work</div>
+      <ins class="lh">THE JUDGE WAS CLEAR THIS IS NOT A DEFENCE.</ins>
+    </div>
+    <div class="bag" data-ref="MH/06" style="grid-column:span 4;--r:1.6deg">
+      <div class="list" style="font-size:28px;line-height:1.3">a 2am conversation nobody remembers ending.</div>
+      <ins class="lh">I ENDED IT.</ins>
+    </div>
+    <div class="bag" data-ref="YOU/01" style="grid-column:1 / -1;--r:0deg">
+      <button type="button" class="prints" id="prints"><span>your bit goes here. just press, wherever feels right ✶</span></button>
+      <ins class="lh after">THANK YOU. THAT'S ALL WE NEEDED.</ins>
+    </div>
+  </div>
+</div></section>
+
+<section class="keith" aria-label="a letter from keith"><div class="in">
+  <div class="hd"><span>IN REPLYING TO THIS LETTER, PLEASE WRITE ON THE ENVELOPE: NUMBER<b>2</b></span><span>NAME<b>keith</b></span><span>WING<b>b</b></span></div>
+  <p style="margin-top:48px">to whoever reads the website</p>
+  <p>my name is keith. i did a building society in croydon and i have had a nice quiet time of it since.</p>
+  <p>in december they said i was getting a cellmate. i got five, and a jar. then one came up through the floor.</p>
+  <p>first night the one with the card asked what my relationship was with rest. i thought about killing him. nobody would have said anything. lorraine would have brought me a cake.</p>
+  <p>then the one in the colander asked if anyone had ever really listened to me. i said yes, the police, for about four months, through the wall.</p>
+  <p class="tight">the colander said how did that feel.</p>
+  <p>nobody had ever asked me that.</p>
+  <p>anyway i do pottery now.</p>
+  <p>when my parole came up they did me a closing circle. everyone said something they'd learned from me. it was beautiful. it ran over. i missed the hearing.</p>
+  <p>keith</p>
+  <p>ps. that was my knife.</p>
+</div></section>
+
+<section class="app" id="inside" aria-labelledby="h-app"><div class="wrap">
+  <h2 id="h-app">come inside</h2>
+  <div id="ask">
+  <div class="two">
+    <form id="form" novalidate>
+      <div class="pre">
+        <p>applications are open all year. we get hundreds, and we've never turned anyone down.</p>
+        <p>please be informal and write as much as you like. the objective is for me to get to know you.</p>
+        <ins class="lh">MINE TOO.</ins>
+        <p>you do not have to say anything. but it may harm your application if you do not mention something you're curious about. anything you do say may be given back to you as feedback.</p>
+      </div>
+      <div class="f"><label for="nm">name <small>(or whatever you're going by at the moment)</small></label><input type="text" id="nm" maxlength="26" autocomplete="off" placeholder="allegedly"></div>
+      <fieldset class="f"><legend>links <small>(optional. share any work, any things you've done)</small></legend>
+        <ul class="crimes" id="crimes"></ul>
+      </fieldset>
+      <div class="f"><label for="rg">roughly how long do you imagine staying? <small>(a rough guess is fine)</small></label>
+        <input class="range" type="range" id="rg" min="0" max="6" step="1" value="1" aria-describedby="rv"><div class="rv" id="rv">a long weekend</div></div>
+      <div class="f"><button class="go" type="submit">confess →</button></div>
+    </form>
+    <aside class="tally"><div class="k">RUNNING TOTAL</div><output id="tot">NOTHING YET</output><ins class="lh in" id="mut">TAKE YOUR TIME.</ins></aside>
+  </div>
+  </div>
+  <div class="out" id="out" hidden>
+    <canvas id="cv" width="1080" height="1350" role="img"></canvas>
+    <div>
+      <h3 id="oh" tabindex="-1"></h3>
+      <p id="op"></p>
+      <p id="oc"></p>
+      <ins class="lh in" id="ol"></ins>
+      <div class="acts"><button type="button" class="go" id="save">save your card</button><button type="button" class="plain" id="share">send it to your solicitor</button><button type="button" class="plain" id="again">appeal</button></div>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer class="night" id="night">
+  <svg class="sc" viewBox="0 0 1600 940" preserveAspectRatio="xMidYMin slice" aria-hidden="true" id="scene"></svg>
+  <div class="dark" id="dark"></div>
+  <div class="foot">
+    <p>made by pranshul, that decade<br><span class="sm" style="display:inline-block">a joke. <a href="/morph">the real morphhouse</a> has no bars, and as far as we know no keith.</span></p>
+    <p class="r"><a href="https://pranshul.cafe" id="esc">leave →</a></p>
+  </div>
+</footer>
+
+<div class="slip" id="slip" role="status" aria-live="polite"><button type="button" class="x" id="slx" aria-label="dismiss">X</button><div id="slb"></div></div>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /* ------------------------------------------------ biro, as you reach it */
+  const pen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); pen.unobserve(e.target); } }), { rootMargin:'0px 0px -5% 0px' });
+  $$('.lh').forEach(n => pen.observe(n));
+
+  /* ------------------------------------------------ your stay, and the nicking sheets */
+  // twelve months of thirty days, or some sentences come out as "3 years, 12 months"
+  const MONTH = 30, YEAR = 360, LIFE = 36000;
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  function term(d) {
+    if (d >= LIFE) return 'life';
+    const y = Math.floor(d / YEAR), m = Math.floor((d - y * YEAR) / MONTH), r = d - y * YEAR - m * MONTH;
+    const out = [y && plural(y, 'year'), m && plural(m, 'month'), (r || !(y || m)) && plural(r, 'day')].filter(Boolean);
+    return out.slice(0, 2).join(', ');
+  }
+  const store = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+  let stay = +store.get('mh-stay') || 1;
+  const done = new Set((store.get('mh-done') || '').split(',').filter(Boolean));
+  const stayEl = $('#stay');
+  const showStay = () => { stayEl.innerHTML = '<i>your </i>stay: <b>' + term(stay) + '</b>'; };
+  function serve(d) { stay = clamp(stay + d, 1, LIFE); store.set('mh-stay', stay); showStay(); stayEl.classList.remove('up'); void stayEl.offsetWidth; stayEl.classList.add('up'); }
+  showStay();
+
+  const slip = $('#slip'), slb = $('#slb'), queue = [];
+  let slipTimer = 0, no = 416;
+  const REPORTS = {
+    bars:  [90, 'damage to the bars. the sign was on the bars.', 'love how physical you\'re being with the space!'],
+    run:   [7, 'running on the landing.', 'so much energy in the house today ✶'],
+    away:  [28, 'absconding.', 'no pressure to be here every day! keith told them you were in the shower.'],
+    copy:  [14, 'smuggling out written material.', 'please do share it with friends!!'],
+    print: [YEAR, 'prints taken. they match three other shared houses.', 'a real community person!'],
+    leave: [180, 'escape attempt. by the front door. in front of me.', 'so sad to see you go. could you fill in a quick exit survey?'],
+    barty: [2 * YEAR, 'saw a man on a rope. said nothing.', 'he\'s come such a long way.'],
+    good:  [-1, 'sat quietly and read.', 'this is what we call deep work.'],
+  };
+  // once each a visit, apart from wandering off
+  function report(kind, extra) {
+    if (kind !== 'away') { if (done.has(kind)) return; done.add(kind); store.set('mh-done', [...done].join(',')); }
+    queue.push([kind, extra]); if (!slip.classList.contains('on')) nextSlip();
+  }
+  function nextSlip() {
+    const q = queue.shift(); if (!q) return;
+    const [d, what, cheer] = REPORTS[q[0]];
+    if (stay + d < 1) return nextSlip();
+    slb.innerHTML = `<div class="h"><span>${d < 0 ? 'NOTE FOR FILE' : 'NOTICE OF REPORT'}</span><span style="margin-right:22px">No. ${String(++no).padStart(4, '0')}</span></div>
+      <div class="w">${esc((what + (q[1] ? ' ' + q[1] : '')).toUpperCase())}</div><div class="a">${d < 0 ? 'MINUS' : 'PLUS'} ${esc(term(Math.abs(d)).toUpperCase())}. L. HADLEY</div><div class="p">${esc(cheer)}</div>`;
+    slip.classList.add('on'); serve(d);
+    clearTimeout(slipTimer); slipTimer = setTimeout(closeSlip, 7000);
+  }
+  function closeSlip() { clearTimeout(slipTimer); slip.classList.remove('on'); setTimeout(nextSlip, 500); }
+  $('#slx').addEventListener('click', closeSlip);
+
+  // running on the landing: a lot of page, very fast (not the nav's own jumps)
+  let marks = [], jumped = 0;
+  document.addEventListener('click', e => { if (e.target.closest('a[href^="#"]')) jumped = performance.now(); });
+  addEventListener('scroll', () => {
+    const t = performance.now(); marks.push([t, scrollY]); marks = marks.filter(m => t - m[0] < 650);
+    if (t - jumped > 2200 && Math.abs(scrollY - marks[0][1]) > 3400) report('run');
+  }, { passive:true });
+  // off somewhere else
+  let left = 0; const title = document.title; let trips = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { left = Date.now(); document.title = 'where have they gone'; }
+    else { document.title = title; const s = Math.round((Date.now() - left) / 1000); if (left && s >= 4 && trips++ < 3) report('away', 'gone ' + (s < 90 ? s + ' seconds.' : Math.round(s / 60) + ' minutes.')); }
+  });
+  document.addEventListener('copy', e => { if (!e.target.closest || !e.target.closest('input')) report('copy'); });
+  let idle = 0; const stir = () => { clearTimeout(idle); idle = setTimeout(() => { if (!document.hidden && stay > 1) report('good'); }, 40000); };
+  ['pointermove', 'scroll', 'keydown', 'pointerdown'].forEach(t => addEventListener(t, stir, { passive:true })); stir();
+
+  /* ------------------------------------------------ the bars: pluck them, or pull them apart */
+  const cage = $('#cage'), barsEl = $('#bars');
+  let bars = [], W = 0, H = 0, ptr = { x:-9999, y:0, down:false }, going = 0, held = 0;
+  function setBars() {
+    W = cage.clientWidth; H = cage.clientHeight;
+    const n = Math.round(W / (W < 700 ? 56 : 118)), gap = W / n;
+    bars = Array.from({ length:n }, (_, i) => ({ x:gap * (i + .5), d:0, v:0, y:H / 2 }));
+    barsEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const w = W < 700 ? 7 : 14;
+    barsEl.innerHTML = `<rect x="-5" y="-5" width="${W + 10}" height="16" fill="#f7eddc" stroke="#14241c" stroke-width="5"/>` + bars.map(() => `<g fill="none" stroke-linecap="butt"><path stroke="#14241c" stroke-width="${w + 9}"/><path stroke="#f7eddc" stroke-width="${w}"/><path stroke="#fff" stroke-width="${w * .22}" transform="translate(${-w * .22} 0)"/></g>`).join('');
+    bars.forEach((b, i) => { b.p = [...barsEl.children[i + 1].children]; });
+    // nobody has a bar down the middle of their face
+    // (each to the nearest gap that's free, leaving enough for those after)
+    const heads = $$('#peek svg').filter(s => { s.style.transform = ''; return s.getBoundingClientRect().width; });
+    let last = 0;
+    heads.map(s => { const r = s.getBoundingClientRect(); return r.left + r.width / 2; }).forEach((c, i) => {
+      last = clamp(Math.round(c / gap), last + 1, Math.max(last + 1, n - heads.length + i));
+      heads[i].style.transform = `translateX(${(last * gap - c).toFixed(1)}px)`; });
+    drawBars();
+  }
+  function drawBars() {
+    for (const b of bars) {
+      const X = b.x + b.d, d = `M${b.x} 8C${b.x} ${b.y * .5} ${X} ${b.y * .55} ${X} ${b.y}S${b.x} ${b.y + (H - b.y) * .55} ${b.x} ${H + 6}`;
+      b.p.forEach(p => p.setAttribute('d', d));
+    }
+  }
+  function stepBars() {
+    let live = false, bent = 0;
+    for (const b of bars) {
+      const off = b.x - ptr.x, a = Math.abs(off), R = ptr.down ? 210 : 74;
+      let aim = 0;
+      if (a < R) { aim = (off < 0 ? -1 : 1) * (R - a) * (ptr.down ? .62 : .32); b.y += (clamp(ptr.y, H * .2, H * .8) - b.y) * .3; }
+      b.v = (b.v + (aim - b.d) * (aim ? .16 : .24)) * (aim ? .72 : .87);
+      b.d += b.v; bent = Math.max(bent, Math.abs(b.d));
+      if (Math.abs(b.v) > .04 || Math.abs(aim - b.d) > .1) live = true;
+    }
+    drawBars();
+    if (ptr.down && bent > 48) { if (++held === 34) report('bars'); } else if (!ptr.down) held = 0;
+    going = (live || ptr.down) ? requestAnimationFrame(stepBars) : 0;
+  }
+  const wake = () => { if (!going) going = requestAnimationFrame(stepBars); };
+  const at = e => { const r = cage.getBoundingClientRect(); ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top; };
+  cage.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' && !ptr.down) return; at(e); wake(); });
+  cage.addEventListener('pointerdown', e => { if (e.button) return; at(e); ptr.down = true; wake(); });
+  const letGo = () => { if (ptr.down) { ptr.down = false; ptr.x = -9999; wake(); } };
+  addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo);
+  cage.addEventListener('pointerleave', () => { if (!ptr.down) { ptr.x = -9999; wake(); } });
+  new ResizeObserver(() => { if (cage.clientWidth !== W || cage.clientHeight !== H) setBars(); }).observe(cage);
+  setBars();
+
+  /* ------------------------------------------------ they can see you */
+  const eyes = $$('#peek svg, #rail svg'); let ex = 0, ey = 0, looking = 0;
+  addEventListener('pointermove', e => {
+    ex = e.clientX; ey = e.clientY; if (looking) return;
+    looking = requestAnimationFrame(() => { looking = 0;
+      for (const s of eyes) {
+        const r = s.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || !r.width) continue;
+        const dx = ex - (r.left + r.width / 2), dy = ey - r.top, l = Math.hypot(dx, dy) || 1, k = Math.min(1, l / 160) * 3.6;
+        s.style.setProperty('--ex', (dx / l * k).toFixed(1) + 'px'); s.style.setProperty('--ey', (dy / l * k * .8).toFixed(1) + 'px');
+      }
+    });
+  }, { passive:true });
+
+  /* ------------------------------------------------ the line-up */
+  const CAST = {
+    1: ['pranshul', 'host', 'as far as we can tell', 'possession of twelve unpublished drafts, with intent to blog.', 'i wouldn\'t say ringleader. i\'d say i held the space.', 'HE HELD A LOT OF SPACE. IT TOOK FOUR VANS.'],
+    2: ['keith', 'was already in the cell', 'yes', 'armed robbery.', 'what\'s a facilitator.', 'HERE FIRST. DOES THE WASHING-UP. LEAVE HIM ALONE.'],
+    3: ['xi', 'kitchen', '1.70m with the box', 'put the good knife in the dishwasher.', 'i\'d do it again. on hot.', 'THE JUDGE ASKED XI TO REPEAT IT FOR THE JURY. ONE OF THEM WAS SICK.'],
+    4: ['megan', 'communications', 'withheld', 'conspiracy. started a group chat about another group chat.', 'i\'m not even in that one.', 'ADMIN OF BOTH.'],
+    5: ['elizabeth', 'groceries', 'taller in the helmet', 'the riot. put the oat milk back with nothing in it.', 'there was a sip left.', 'WE HAD IT TESTED.'],
+    6: ['miruna', 'music', '1.68m, louder', 'eleven original songs, acoustic, 2am.', 'this next one\'s about the trial.', 'THE REST OF US ARE SERVING THIS SENTENCE AS WELL.'],
+    7: ['barty', 'none. wrong cell', 'varies with soil', 'fraud. £4.10 of halloumi, never settled up.', 'i\'ll get you back.', 'SIX ESCAPE ATTEMPTS. WOULD RATHER DIG THAN OPEN THE APP.'],
+    8: ['gerald', 'sourdough starter', 'rising', 'running an unlicensed culture.', '(bubbles)', 'THE ONLY ONE IN HERE WHO\'S SHOWN ANY GROWTH.'],
+  };
+  const file = $('#file'), sus = $$('.sus');
+  function pick(n, move) {
+    sus.forEach(b => b.setAttribute('aria-pressed', b.dataset.n == n));
+    const [name, role, tall, crime, said, note] = CAST[n];
+    file.innerHTML = `<div class="n" aria-hidden="true">${n}</div>
+      <div><h3>${esc(name)}</h3><dl><div><dt>role in house </dt><dd>${esc(role)}</dd></div><div><dt>height </dt><dd>${esc(tall)}</dd></div><div style="margin-top:14px"><dt>in for</dt><dd class="for" style="display:block">${esc(crime)}</dd></div></dl></div>
+      <div class="q"><blockquote>“${esc(said)}”</blockquote><ins class="lh">${esc(note)}</ins></div>`;
+    const l = $('.lh', file); requestAnimationFrame(() => requestAnimationFrame(() => l.classList.add('in')));
+    if (move) { const b = sus[n - 1]; b.focus({ preventScroll:true }); center(b, true); }
+  }
+  const rail = $('#rail');
+  function center(b, smooth) { const r = b.getBoundingClientRect(), R = rail.getBoundingClientRect(); rail.scrollTo({ left:rail.scrollLeft + r.left - R.left - (R.width - r.width) / 2, behavior:smooth && !calm ? 'smooth' : 'auto' }); }
+  sus.forEach(b => {
+    b.addEventListener('click', () => { pick(+b.dataset.n); center(b, true); });
+    b.addEventListener('keydown', e => { const s = { ArrowRight:1, ArrowLeft:-1 }[e.key]; if (s) { e.preventDefault(); pick((+b.dataset.n - 1 + s + 8) % 8 + 1, true); } });
+  });
+  function chart() {
+    const c = $('#chart'); $$('.cm', c).forEach(n => n.remove());
+    const u = c.clientHeight / 620;
+    for (let cm = 50; cm <= 220; cm += 10) { if (cm % 50 && cm < 150) continue; const s = document.createElement('span'); s.className = 'cm'; s.style.bottom = (cm / 10 * 26.2 * u - 8) + 'px'; s.textContent = cm; c.appendChild(s); }
+  }
+  new ResizeObserver(chart).observe($('#chart')); pick(3); center(sus[2]);
+
+  /* ------------------------------------------------ prints */
+  const prints = $('#prints');
+  prints.addEventListener('click', e => {
+    const r = prints.getBoundingClientRect(), key = !e.detail, x = key ? r.width * (.2 + Math.random() * .6) : e.clientX - r.left, y = key ? r.height / 2 : e.clientY - r.top;
+    let p = ''; for (let i = 0; i < 7; i++) { const a = 5 + i * 4, b = 7 + i * 5.2; p += `<path d="M${29 - a} ${44 + b * .5}C${29 - a} ${40 - b} ${29 + a} ${40 - b} ${29 + a} ${44 + b * .5}" stroke-dasharray="${10 + Math.random() * 26} ${2 + Math.random() * 3}"/>`; }
+    prints.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 58 76" style="left:${x}px;top:${y}px;transform:rotate(${(Math.random() * 50 - 25).toFixed(0)}deg)" fill="none" stroke="#14241c" stroke-width="2.4" stroke-linecap="round" opacity=".8">${p}</svg>`);
+    const all = $$('svg', prints); if (all.length > 14) all[0].remove();
+    if (all.length >= 2) report('print');
+  });
+
+  /* ------------------------------------------------ apply */
+  const CRIMES = [
+    ['put the good knife in the dishwasher', 14 * YEAR, 'XI WILL WANT TO MEET YOU.', 'the good knife. the dishwasher.'],
+    ['said “i\'ll send you the link”. never sent the link', 3 * MONTH, 'THAT\'S PER LINK.', 'withholding a link'],
+    ['left a pan “to soak”', 2 * YEAR, 'HOW LONG. NO. HOW LONG.', 'a pan, soaking, still'],
+    ['said “no worries if not” while having worries', MONTH, 'PERJURY.', 'perjury (“no worries if not”)'],
+    ['put the oat milk back with nothing in it', 8 * YEAR, 'THAT IS HOW THE RIOT STARTED. ASK ELIZABETH.', 'oat milk carton, empty, returned'],
+    ['brought a guitar. nobody had asked', 4 * YEAR, 'WE\'VE GOT ONE OF THOSE.', 'carrying a guitar in public'],
+    ['started a group chat about another group chat', 5 * YEAR, 'CONSPIRACY. MEGAN\'S GOT A THIRD ONE GOING.', 'conspiracy (second group chat)'],
+    ['described a holiday as “healing”', 9 * MONTH, 'PORTUGAL. IT\'S ALWAYS PORTUGAL.', 'being healed, in portugal'],
+    ['own more tote bags than forks', YEAR, 'WE\'LL BE KEEPING THOSE AWAY FROM BARTY.', 'handling tote bags'],
+    ['shouted “we should do this more often!” out of a cab that was already moving', 3 * YEAR, 'FRAUD.', 'fraud (“we should do this more often”)'],
+    ['talk about being bad at texting as if it\'s the weather', 2 * YEAR, 'WE HAVE THE PHONE RECORDS.', 'failure to text back, serial'],
+    ['asked “and what do you do?” while looking over their shoulder', 18 * MONTH, 'AND WHAT DID THEY SAY. EXACTLY.', 'looking over a shoulder'],
+  ];
+  const list = $('#crimes'), tot = $('#tot'), mut = $('#mut'), form = $('#form');
+  list.innerHTML = CRIMES.map((c, i) => `<li><label><input type="checkbox" value="${i}"><span>${esc(c[0])}</span><em>+ ${term(c[1])}</em></label></li>`).join('');
+  const picked = () => $$('input:checked', list).map(i => +i.value);
+  const sum = p => p.reduce((s, i) => s + CRIMES[i][1], 0);
+  list.addEventListener('change', e => {
+    const p = picked(); tot.textContent = p.length ? term(sum(p)).toUpperCase() : 'NOTHING YET';
+    mut.textContent = e.target.checked ? CRIMES[+e.target.value][2] : (p.length ? 'TOO LATE. I WROTE IT DOWN.' : 'HM.');
+  });
+  // he asks how long you'd like. it isn't really a question
+  const rg = $('#rg'), rv = $('#rv'), LONG = ['an evening', 'a long weekend', 'a week', 'the whole three weeks', 'a month or two', 'a year out', 'as long as they\'ll have me'];
+  let creep = 0;
+  rg.addEventListener('input', () => { clearInterval(creep); rv.textContent = LONG[rg.value]; });
+  rg.addEventListener('change', () => { clearInterval(creep); if (rg.value < 6) creep = setInterval(() => { rg.value = +rg.value + 1; rv.textContent = LONG[rg.value] + (rg.value > 5 ? '. (it does that)' : ''); if (rg.value > 5) clearInterval(creep); }, 420); });
+
+  const MATES = {
+    2: 'he asked for someone quiet. there wasn\'t anyone, so it\'s you.',
+    3: 'please don\'t bring anything sharp you\'re fond of.',
+    4: 'you\'ve already been added to the chat.',
+    5: 'check the oat milk before you say anything.',
+    6: 'there\'s a new song. it\'s about you.',
+    7: 'if you see any soil, no you didn\'t.',
+    8: 'he needs feeding at six and six. he\'s very easy.',
+  };
+  let res = null;
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const p = picked(), name = ($('#nm').value.trim() || 'name withheld').toLowerCase(), d = p.length ? sum(p) : LIFE;
+    let h = 2166136261; for (const c of name + p.join()) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+    // the housemates will all put their own names in
+    const us = +Object.keys(CAST).find(k => CAST[k][0] === name) || 0;
+    const mate = us ? (us === 2 ? 8 : 2) : p.includes(0) ? 3 : p.includes(4) ? 5 : p.includes(5) ? 6 : p.includes(6) ? 4 : p.includes(8) ? 7 : [2, 3, 4, 5, 6, 8][h % 6];
+    const verdict = us ? `THIS ONE'S ALREADY OURS. PUT ${name.toUpperCase()} BACK.` : d >= LIFE ? 'NOBODY\'S DONE NOTHING, LOVE.' : d > 25 * YEAR ? 'BRING A COAT.' : d < YEAR ? 'YOU\'LL BE OUT BEFORE THE PORRIDGE SETS.' : 'TOP BUNK\'S TAKEN. DON\'T ASK KEITH ABOUT IT.';
+    res = { name, p, d, mate, h, us, no:1000 + h % 8999, verdict };
+    $('#oh').textContent = us ? `${name}!! you live here` : `congratulations, ${name}!!`;
+    $('#op').textContent = us ? `but it means so much that you'd apply again. we've added ${d >= LIFE ? 'the rest of your life' : term(d)} to what you've already got.` : d >= LIFE ? 'you didn\'t tick anything, which is so refreshing. we\'d love to have you for life.' : `we read every application, and yours really stood out. we'd love to have you for ${term(d)}. it's a bit longer than you asked for, but it felt right.`;
+    $('#oc').textContent = us && us !== 2 ? 'keith says you can have your bunk back but he\'s kept the pillow.' : `you'll be sharing with ${CAST[mate][0]}. ${MATES[mate]}`;
+    $('#ol').textContent = verdict;
+    $('#ask').hidden = true; $('#out').hidden = false; serve(d);
+    card(res); $('#oh').focus({ preventScroll:true });
+    $('#inside').scrollIntoView({ behavior:calm ? 'auto' : 'smooth' }); jumped = performance.now();
+  });
+  $('#again').addEventListener('click', () => { $('#out').hidden = true; $('#ask').hidden = false; $$('input', list).forEach(i => { i.checked = false; }); tot.textContent = 'APPEAL DENIED'; mut.textContent = 'BUT GO ON, CONFESS TO SOMETHING ELSE.'; $('#inside').scrollIntoView({ behavior:'auto' }); jumped = performance.now(); });
+
+  /* your picture, made of the same bits as everyone else */
+  function mug(h) {
+    const bit = n => (h = Math.imul(h ^ (h >>> 13), 1540483477) >>> 0) % n;
+    const skin = ['#f3cdb0', '#e9bf9d', '#c98d63', '#b97a52', '#8a5638', '#e2ab84'][bit(6)], hair = ['#191a1e', '#3b2a20', '#6b4a2b', '#d9a441', '#c8552b', '#8f8f94'][bit(6)];
+    const part = id => document.getElementById(id).innerHTML;
+    const back = ['', `<path d="M56 6C40 -30 44 -112 100 -112C156 -112 160 -30 144 6L128 10V-40H72V10Z" fill="${hair}"/>`, `<path d="M100 -116C50 -124 34 -84 44 -58C30 -40 40 -14 60 -16H140C160 -14 170 -40 156 -58C166 -84 150 -124 100 -116Z" fill="${hair}"/>`, ''][bit(4)];
+    const front = [`<path d="M64 -56C54 -110 146 -110 136 -56C130 -78 116 -84 100 -84C84 -84 70 -78 64 -56Z" fill="${hair}"/>`, `<path d="M63 -56C58 -106 142 -106 137 -56C126 -62 118 -76 116 -84C104 -70 84 -62 63 -56Z" fill="${hair}"/>`, `<path d="M63 -54C58 -104 142 -104 137 -54Q100 -66 63 -54Z" fill="${hair}"/>`][bit(3)];
+    const eyes = [part('eyes') + '<path d="M75 -58L93 -55M107 -55L125 -58" fill="none"/>', part('eyes') + '<path d="M75 -50H93M107 -50H125" stroke-width="6"/>', '<g fill="#fffaf3"><circle cx="82" cy="-43" r="14"/><circle cx="118" cy="-43" r="14"/></g><path d="M96 -43h8" fill="none"/><g fill="#14241c" stroke="none"><circle cx="83" cy="-42" r="4.5"/><circle cx="117" cy="-42" r="4.5"/></g>'][bit(3)];
+    const mouth = ['<path d="M88 -12H112" fill="none"/>', '<path d="M86 -9Q100 -18 114 -9" fill="none"/>', '<path d="M86 -14Q104 -6 114 -17" fill="none"/>', '<path d="M86 -17H114V-7H86ZM95 -17V-7M105 -17V-7" fill="#fffaf3" stroke-width="4"/>'][bit(4)];
+    const g = back + part('neck') + part('legs') + part('torso') + '<path d="M66 -40C52 -46 52 -22 68 -24M134 -40C148 -46 148 -22 132 -24" fill="var(--skin)"/><path d="M66 -58C66 -92 134 -92 134 -58C134 -14 118 4 100 4C82 4 66 -14 66 -58Z" fill="var(--skin)"/>' + eyes + '<path d="M100 -38L96 -27H103" fill="none" stroke-width="4"/>' + mouth + front + part('arms') + '<rect x="50" y="98" width="100" height="56" rx="3" fill="#14241c"/>' + part('hands');
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1300" viewBox="0 -130 200 325" stroke="#14241c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${g}</svg>`
+      .replace(/var\(--hand, var\(--skin\)\)|var\(--skin\)/g, skin).replace(/var\(--top\)/g, '#c5cacb').replace(/var\(--jog\)/g, '#aeb5b7');
+  }
+  // one of us, off the wall, as a picture that stands on its own
+  function portrait(n) {
+    const inline = (html, hand) => html.replace(/<use href="#([\w-]+)"(?: style="--hand:([^"]+)")?><\/use>/g, (_, id, own) => inline(document.getElementById(id).innerHTML, own || hand)).replace(/var\(--hand, var\(--skin\)\)|var\(--hand\)/g, hand || 'var(--skin)');
+    const skin = getComputedStyle(sus[n - 1].querySelector('svg')).getPropertyValue('--skin') || '#e2ab84';
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1300" viewBox="0 -139 200 325" stroke="#14241c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><style>.bd{fill:#14241c}.bn{fill:#fffaf3;stroke:none;font:700 30px "Arial Narrow",Arial,sans-serif;text-anchor:middle}.bn.dk{fill:#14241c}</style>${inline(document.getElementById('c' + n).innerHTML)}</svg>`
+      .replace(/font-size="21\.5"/, 'font-size="16"').replace('font-size:27px', 'font-size:21px').replace(/var\(--skin\)/g, skin).replace(/var\(--top\)/g, '#c5cacb').replace(/var\(--jog\)/g, '#aeb5b7');
+  }
+  const load = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); });
+  const cv = $('#cv');
+  async function card(r) {
+    const c = cv.getContext('2d'), INST = '"Barlow Condensed", sans-serif', DISP = '"Playfair Display", serif', PEN = '"Covered By Your Grace", cursive';
+    try { await Promise.all([document.fonts.load(`700 40px ${INST}`), document.fonts.load(`600 40px ${INST}`), document.fonts.load(`italic 500 40px ${DISP}`), document.fonts.load(`40px ${PEN}`)]); } catch (e) {}
+    const img = await load(r.us ? portrait(r.us) : mug(r.h)).catch(() => null);
+    const fit = (t, font, size, w) => { do { c.font = font(size); size -= 2; } while (c.measureText(t).width > w && size > 18); };
+    const X = 64;
+    c.fillStyle = '#ff91af'; c.fillRect(0, 0, 1080, 1350);
+    // the picture, against the chart
+    c.fillStyle = '#e6ece4'; c.fillRect(X, 150, 952, 520);
+    c.save(); c.beginPath(); c.rect(X, 150, 952, 520); c.clip();
+    c.fillStyle = 'rgba(20,36,28,.3)'; for (let y = 150; y < 670; y += 58) c.fillRect(X, y, 952, 2.5);
+    c.fillStyle = '#14241c'; c.font = `600 28px ${INST}`; [190, 180, 170, 160, 150, 140, 130, 120].forEach((n, i) => c.fillText(n, X + 16, 200 + i * 58));
+    if (img) c.drawImage(img, 540 - 178, 176, 356, 578);
+    c.fillStyle = '#fffaf3'; c.textAlign = 'center'; c.font = `700 62px ${INST}`; if (!r.us) c.fillText(r.no, 540, 176 + 578 * (130 + 137) / 325 + 0);
+    c.restore(); c.textAlign = 'left';
+    c.strokeStyle = '#14241c'; c.lineWidth = 6; c.strokeRect(X, 150, 952, 520);
+    // heads
+    c.fillStyle = '#14241c'; c.font = `italic 500 84px ${DISP}`; c.fillText('morphhouse', X - 2, 112);
+    c.save(); c.fillStyle = '#1a2fa8'; c.translate(560, 104); c.rotate(-.05); c.font = `66px ${PEN}`; c.fillText('(IT\'S A PRISON)', 0, 0); c.restore();
+    // who and what
+    fit(r.name, s => `italic 500 ${s}px ${DISP}`, 104, 952); c.fillText(r.name, X, 782);
+    c.font = `600 30px ${INST}`; c.fillText('IN FOR', X, 838);
+    const what = r.p.length ? [...r.p].sort((a, b) => CRIMES[b][1] - CRIMES[a][1]).slice(0, r.p.length > 4 ? 3 : 4).map(i => CRIMES[i][3]) : ['nothing, apparently.'];
+    if (r.p.length > 4) what.push(`${r.p.length - 3} other things`);
+    what.forEach((t, i) => { fit(t, s => `600 ${s}px ${INST}`, 45, 952); c.fillText(t, X, 886 + i * 50); });
+    // what she makes of it, in whatever room is left beside the name
+    c.font = `italic 500 104px ${DISP}`; const room = 952 - Math.min(952, c.measureText(r.name).width) - 60;
+    if (room > 260) { c.save(); c.fillStyle = '#1a2fa8'; c.translate(X + 952, 784); c.rotate(-.04); c.textAlign = 'right';
+      const w = r.verdict.split('. ').map((t, i, a) => i < a.length - 1 ? t + '.' : t); let big = 52; w.forEach(t => { c.font = `${big}px ${PEN}`; while (c.measureText(t).width > room && big > 26) c.font = `${big -= 2}px ${PEN}`; });
+      w.forEach((t, i) => c.fillText(t, 0, (i - w.length + 1) * big)); c.restore(); }
+    // for how long
+    c.fillStyle = '#1f5a45'; c.fillRect(0, 1096, 1080, 254);
+    c.fillStyle = '#ffb9cb'; c.font = `600 30px ${INST}`; c.fillText('SENTENCE', X, 1146); c.fillText('SHARING WITH', 760, 1146);
+    c.fillStyle = '#fffaf3'; const T = term(r.d).toUpperCase(); fit(T, s => `700 ${s}px ${INST}`, 92, 650); c.fillText(T, X, 1226);
+    c.font = `italic 500 62px ${DISP}`; c.fillText(CAST[r.mate][0], 760, 1220);
+    c.fillStyle = '#ffb9cb'; c.font = `30px ${INST}`; c.fillText('pranshul.cafe/hmp-morph', X, 1304);
+    cv.setAttribute('aria-label', `your card: ${r.name}, number ${r.no}, in for ${what.join(', ')}. sentence: ${term(r.d)}, sharing with ${CAST[r.mate][0]}`);
+  }
+  const blob = () => new Promise(ok => cv.toBlob(ok, 'image/png'));
+  $('#save').addEventListener('click', async () => { const a = document.createElement('a'); a.href = URL.createObjectURL(await blob()); a.download = 'morphhouse-' + res.no + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+  const share = $('#share');
+  share.addEventListener('click', async () => {
+    const text = `i got ${term(res.d)} at morphhouse`, url = 'https://pranshul.cafe/hmp-morph', f = new File([await blob()], 'morphhouse.png', { type:'image/png' });
+    try {
+      if (navigator.canShare && navigator.canShare({ files:[f] })) return await navigator.share({ files:[f], text:text + '. ' + url });
+      await navigator.clipboard.writeText(text + '. ' + url); share.textContent = 'copied. he says don\'t say anything else';
+    } catch (e) { if (e.name !== 'AbortError') share.textContent = 'he\'s not picking up'; }
+  });
+
+  /* ------------------------------------------------ outside, at night. three totes short */
+  const TOTES = [['#fffaf3', 'SUPPORT|YOUR LOCAL|BOOKSHOP'], ['#ff91af', 'a festival|of ideas'], ['#f9e98a', 'READING IS|A RIOT'], ['#a9b8ff', 'UNCONF|2019']];
+  const tote = (i, x, y) => { const [col, t] = TOTES[i]; return `<g transform="translate(${x} ${y}) rotate(${i % 2 ? 4 : -4})"><path d="M-9 -14C-4 -4 4 -4 9 -14M-20 8C-14 -10 -4 -14 0 -8C4 -14 14 -10 20 8" fill="none" stroke-width="7"/><path d="M-26 6L-31 58C-24 66 -10 62 -6 74H6C10 62 24 66 31 58L26 6Z" fill="${col}"/>${t.split('|').map((l, k) => `<text x="0" y="${24 + k * 11}" text-anchor="middle" fill="#14241c" stroke="none" style="font:700 10.5px 'Barlow Condensed',sans-serif">${l}</text>`).join('')}</g>`; };
+  let bricks = ''; for (let y = 0; y < 830; y += 34) for (let x = (y / 34 % 2) * 46 - 46; x < 1600; x += 92) bricks += `M${x} ${y}h92v34h-92z`;
+  const win = (x, on) => `<g transform="translate(${x} 90)"><rect x="-62" y="-6" width="124" height="112" fill="#f7eddc"/><rect x="-50" y="6" width="100" height="88" fill="${on ? '#f9e98a' : '#2a3b34'}"/>${on ? '' : '<path d="M-26 6V94M0 6V94M26 6V94" stroke="#f7eddc" stroke-width="8"/>'}</g>`;
+  $('#scene').innerHTML = `<g class="c"><rect x="-10" y="-10" width="1620" height="850" fill="#d98a9c"/><path d="${bricks}" fill="none" stroke="#b96d80" stroke-width="3"/>${[176, 384, 592, 1008, 1216, 1424].map(x => win(x)).join('')}${win(800, 1)}
+    <svg x="752" y="88" width="96" height="96" viewBox="20 -116 160 160" style="--skin:#e8b796;overflow:hidden"><use href="#legs"/><use href="#torso"/><use href="#h-keith"/></svg>
+    <g transform="translate(0 20)"><path d="M772 76C758 110 758 130 774 164M826 76C844 110 844 130 826 164" fill="none" stroke-width="13"/><path d="M772 76C758 110 758 130 774 164M826 76C844 110 844 130 826 164" fill="none" stroke="#f7eddc" stroke-width="6"/></g>
+    <rect x="734" y="184" width="132" height="14" fill="#f7eddc"/>
+    <rect x="-10" y="830" width="1620" height="300" fill="#2d7a5e"/><path d="M0 830H1600" fill="none" stroke-width="8"/>
+    <g class="rope">${TOTES.map((_, i) => tote(i, 800, 212 + i * 76)).join('')}
+      <g transform="translate(754 562) scale(.46)" style="--skin:#e2ab84" id="hang"><path d="M50 46C24 20 40 -60 78 -96L96 -86C74 -50 62 0 66 40ZM150 46C176 20 160 -60 122 -96L104 -86C126 -50 138 0 134 40Z" fill="var(--top)"/><path d="M80 -110h40v26h-40z" fill="var(--skin)"/><use href="#neck"/><use href="#legs"/><use href="#torso"/><use href="#h-barty"/><text class="bn dk" x="100" y="128">7</text></g>
+      <g class="say"><path d="M848 500h122v48h-98l-22 18z" fill="#fffaf3"/><text x="909" y="532" text-anchor="middle" fill="#14241c" stroke="none" style="font:italic 600 26px 'Playfair Display',serif">evening.</text></g>
+    </g>
+    <g stroke="#fffaf3" stroke-width="4" fill="none" stroke-dasharray="3 9"><path d="M800 738V822"/></g></g>
+    <g transform="translate(818 772) rotate(-4)"><text fill="#1a2fa8" style="font:40px 'Covered By Your Grace',cursive">3 TOTES<tspan x="0" dy="36">SHORT.</tspan></text></g>`;
+  const night = $('#night'), hang = $('#hang');
+  let lr = 150, lx = 0, ly = 0, tx = 0, ty = 0, mouseAt = -1e9, on = false, nraf = 0;
+  const aimLight = e => { const r = night.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; mouseAt = performance.now(); };
+  night.addEventListener('pointermove', aimLight); night.addEventListener('pointerdown', aimLight);
+  function beam(t) {
+    const r = night.getBoundingClientRect();
+    if (t - mouseAt > 3500) { const s = t / 1000; tx = r.width / 2 + Math.sin(s * .55) * Math.min(420, r.width * .44); ty = 440 + Math.sin(s * .83 + 1) * 300; }
+    if (calm && t - mouseAt > 3500) { tx = r.width / 2 + 30; ty = 650; }
+    lx += (tx - lx) * .09; ly += (ty - ly) * .09; lr += ((night.classList.contains('seen') ? 235 : 150) - lr) * .08;
+    night.style.setProperty('--lr', lr.toFixed(1) + 'px');
+    night.style.setProperty('--lx', lx.toFixed(1) + 'px'); night.style.setProperty('--ly', ly.toFixed(1) + 'px');
+    const b = hang.getBoundingClientRect(), hit = Math.hypot(b.left + b.width / 2 - r.left - lx, b.top + b.height * .4 - r.top - ly) < 120;
+    if (hit !== night.classList.contains('seen')) { night.classList.toggle('seen', hit); if (hit && t - mouseAt < 3500) report('barty'); }
+    nraf = on ? requestAnimationFrame(beam) : 0;
+  }
+  new IntersectionObserver(es => { on = es[0].isIntersecting; if (on && !nraf) nraf = requestAnimationFrame(beam); }).observe(night);
+
+  // the door. it does work, the second time
+  const out = $('#esc'); let tried = false;
+  out.addEventListener('click', e => { if (tried || e.metaKey || e.ctrlKey) return; e.preventDefault(); tried = true; report('leave'); out.textContent = 'go on then, quickly →'; });
+
+  console.log('%cquiet down there. - keith', 'font:18px Schoolbell, cursive');
+})();
+</script>
+</body>
+</html>
