@@ -699,6 +699,11 @@ vercel.json                 routing, headers, proxies
   leave link, which works the second time). The confession form stays in the
   browser; its card is drawn on a canvas. `hmp-morph/og.png` is the hero at
   1200x630 with the bars bent.
+  Whatever moves has its own GPU layer: the bars, the rope (`#rope`, apart
+  from the wall in `#scene`) and the dark (`.dark`, one big gradient with a
+  hole, slid about; as a mask it was redrawn every frame). There is always a
+  gap in the bars per person, and Keith has the middle one, so pulling them
+  apart finds him.
 
 - **The compatibility form** (October 2026): `/compatibility-form-of-questions`
   is a 62-question form, one question per screen, for people Pranshul

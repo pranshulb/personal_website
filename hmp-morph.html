@@ -105,13 +105,14 @@
   .bar :focus-visible { outline-color:var(--carbon); }
 
   /* ---------- the window ---------- */
-  .cage { position:relative; height:min(66vh, 620px); min-height:430px; overflow:hidden; touch-action:pan-y; cursor:grab; user-select:none; -webkit-user-select:none; }
+  .cage { position:relative; height:min(66vh, 620px, 58vw); min-height:min(430px, 92vh); --size:clamp(86px, 12.4vw, 180px); overflow:hidden; touch-action:pan-y; cursor:grab; user-select:none; -webkit-user-select:none; }
   .cage:active { cursor:grabbing; }
   .cage h1 { position:absolute; left:0; right:0; top:4%; text-align:center; font-size:min(18.4vw, 300px); line-height:1; letter-spacing:-.035em; white-space:nowrap; }
-  .caret { position:absolute; left:max(2.4vw, calc(50% - 760px)); top:2.5%; font-size:clamp(34px, 5.4vw, 84px); z-index:3; transform:rotate(-7deg); pointer-events:none; }
-  .peek { position:absolute; left:50%; bottom:0; width:min(1500px, 100vw); transform:translateX(-50%); display:flex; justify-content:space-between; align-items:flex-start; height:var(--ph, 48%); }
-  .peek svg { flex:none; width:calc(var(--k) * clamp(120px, 12.4vw, 180px)); margin-top:var(--y); }
-  #bars { position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; }
+  .caret { position:absolute; left:max(2.4vw, calc(50% - 760px)); top:2.5%; font-size:clamp(34px, 5.4vw, 84px); z-index:3; transform:none; pointer-events:none; }
+  .caret span { display:inline-block; transform:rotate(-7deg); }
+  .peek { position:absolute; left:50%; bottom:0; width:min(1500px, 100vw); transform:translateX(-50%); display:flex; justify-content:space-between; align-items:flex-start; height:min(48%, calc(var(--stand, 1.88) * var(--size))); }
+  .peek svg { will-change:transform; flex:none; width:calc(var(--k) * var(--size)); margin-top:calc(var(--y) * var(--size)); }
+  #bars { position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; will-change:transform; }
   .pull { position:absolute; right:var(--gut); top:26px; transform:rotate(1.2deg); z-index:3; font-family:var(--inst); font-weight:600; font-size:16px; background:var(--carbon); padding:3px 10px 4px; pointer-events:none; }
   .dado { background:var(--gloss); color:var(--paper); border-top:10px solid var(--ink); padding:34px 0 46px; }
   .dado .lh { color:#ffb9cb; }
@@ -246,6 +247,7 @@
   .out { margin-top:40px; display:grid; grid-template-columns:minmax(0, 430px) minmax(0,1fr); gap:56px; align-items:start; }
   .out canvas { width:100%; height:auto; display:block; border:3px solid var(--ink); box-shadow:10px 12px 0 var(--pink-lo); transform:rotate(-1.2deg); }
   .out h3 { font-family:var(--disp); font-style:italic; font-weight:500; font-size:clamp(36px, 4.4vw, 60px); line-height:1.04; }
+  .out h3 { overflow-wrap:anywhere; }
   .out p { margin-top:16px; max-width:30em; }
   .out .lh { font-size:36px; margin-top:20px; }
   .acts { display:flex; flex-wrap:wrap; gap:16px 20px; margin-top:30px; align-items:center; }
@@ -253,10 +255,14 @@
   .acts .plain { text-decoration:underline; font-style:italic; }
 
   /* ---------- outside, at night ---------- */
-  .night { position:relative; background:#0b1f18; color:var(--paper); overflow:hidden; height:940px; --lx:50%; --ly:50%; --lr:150px; }
-  .night .sc { position:absolute; left:50%; top:0; height:100%; width:max(1600px, 100vw); transform:translateX(-50%); }
-  .night .dark { position:absolute; inset:0; background:rgba(6,18,14,.9); -webkit-mask:radial-gradient(circle at var(--lx) var(--ly), transparent 0 var(--lr), #000 calc(var(--lr) * 1.22)); mask:radial-gradient(circle at var(--lx) var(--ly), transparent 0 var(--lr), #000 calc(var(--lr) * 1.22)); }
-  .rope { transform-origin:800px 196px; animation:sway 5.5s ease-in-out infinite alternate; }
+  /* What moves out here (the rope, the light) is moved by the GPU, each on a
+     layer of its own. With the rope swinging inside the wall's drawing, and the
+     dark a mask redrawn round the pointer, every second of looking took 0.7s
+     of drawing. */
+  .night { position:relative; background:#0b1f18; color:var(--paper); overflow:hidden; height:940px; }
+  .night .sc { position:absolute; left:calc(50% - max(800px, 50vw)); top:0; height:100%; width:max(1600px, 100vw); }
+  .night .dark { position:absolute; left:calc(-100vw - 50px); top:-1100px; width:calc(200vw + 100px); height:2200px; background:radial-gradient(circle, transparent 0 150px, rgba(6,18,14,.9) 183px); will-change:transform; pointer-events:none; }
+  .rope { transform-origin:50% var(--oy, 196px); animation:sway 5.5s ease-in-out infinite alternate; will-change:transform; pointer-events:none; }
   @keyframes sway { from { transform:rotate(-2.2deg); } to { transform:rotate(2.2deg); } }
   .night.seen .rope { animation-play-state:paused; }
   .say { opacity:0; transition:opacity .15s; }
@@ -270,6 +276,7 @@
 
   /* ---------- the nicking sheet ---------- */
   .slip { position:fixed; left:22px; bottom:22px; z-index:60; width:min(370px, calc(100vw - 32px)); background:var(--carbon); color:var(--ink); border:2px solid var(--ink); box-shadow:6px 7px 0 rgba(20,36,28,.35); padding:12px 18px 15px; transform:translateY(140%) rotate(3deg); visibility:hidden; transition:transform .4s cubic-bezier(.2,1.2,.4,1), visibility 0s .4s; }
+  .slip.lift { bottom:118px; }
   .slip.on { transform:rotate(-1.2deg); visibility:visible; transition:transform .4s cubic-bezier(.2,1.2,.4,1); }
   .slip .h { font-family:var(--inst); font-weight:700; font-size:18px; display:flex; justify-content:space-between; border-bottom:2px solid var(--ink); padding-bottom:4px; }
   .slip .w { font-family:var(--inst); font-weight:500; font-size:20px; line-height:1.2; margin-top:8px; }
@@ -296,7 +303,7 @@
     .cage { height:400px; min-height:0; }
     .cage h1 { top:9%; font-size:19.4vw; }
     .caret { left:4vw; top:3%; font-size:40px; }
-    .peek { --ph:54%; } .peek svg { width:calc(var(--k) * 20.5vw); } .peek svg:nth-child(n+7) { display:none; }
+    .cage { --size:20.5vw; --stand:2.3; } .peek svg:nth-child(n+7) { display:none; }
     .pull { right:14px; top:auto; bottom:10px; font-size:14px; }
     .cells { grid-template-columns:1fr; } .cells > div, .cells > div:nth-child(3n) { border-right:0; border-bottom:1.5px solid var(--ink)!important; } .cells > div:last-child { border-bottom:0!important; }
     .form header { flex-direction:column; gap:2px; } .form header span { text-align:left; }
@@ -307,7 +314,7 @@
     .bags { grid-template-columns:1fr; } .bag { grid-column:auto!important; }
     .crimes label { grid-template-columns:32px 1fr; } .crimes em { grid-column:2; text-align:left; display:none; } .crimes input:checked ~ em { display:block; }
     .night { height:1010px; } .foot { flex-direction:column; align-items:flex-start; gap:10px; } .foot .r { text-align:left; }
-    .slip { left:16px; bottom:16px; }
+    .slip { left:16px; } .slip:not(.lift) { bottom:16px; }
   }
   @media (max-width:360px) { .bar { gap:10px; padding:0 14px; } .stay { font-size:16px; padding:4px 9px 5px; } }
   @media (prefers-reduced-motion:reduce) {
@@ -459,17 +466,17 @@
 
 <section aria-label="morphhouse">
   <div class="cage" id="cage">
-    <span class="lh caret" aria-hidden="true">HMP<br>&nbsp;‸</span>
+    <span class="lh caret" aria-hidden="true"><span>HMP<br>&nbsp;‸</span></span>
     <h1><span class="vh">hmp </span>morphhouse</h1>
     <div class="peek" id="peek" aria-hidden="true">
-      <svg class="c" style="--k:0.98;--y:34px" viewBox="0 -134 200 330"><use href="#c5"/></svg>
-      <svg class="c" style="--k:1;--y:22px" viewBox="0 -134 200 330"><use href="#c1"/></svg>
-      <svg class="c" style="--k:1;--y:30px" viewBox="0 -134 200 330"><use href="#c3"/></svg>
-      <svg class="c" style="--skin:#e8b796;--k:1.5;--y:12px" viewBox="0 -134 200 330"><use href="#c2"/></svg>
-      <svg class="c" style="--k:1;--y:36px" viewBox="0 -134 200 330"><use href="#c6"/></svg>
-      <svg class="c" style="--k:1.02;--y:40px" viewBox="0 -134 200 330"><use href="#c4"/></svg>
-      <svg class="c" style="--skin:#fff;--k:0.86;--y:-34px" viewBox="0 -134 200 330"><use href="#c8"/></svg>
-      <svg class="c" style="--skin:#e2ab84;--k:0.8;--y:92px" viewBox="0 -134 200 330"><use href="#c7"/></svg>
+      <svg class="c" style="--k:0.98;--y:0.19" viewBox="0 -134 200 330"><use href="#c5"/></svg>
+      <svg class="c" style="--k:1;--y:0.12" viewBox="0 -134 200 330"><use href="#c1"/></svg>
+      <svg class="c" style="--k:1;--y:0.17" viewBox="0 -134 200 330"><use href="#c3"/></svg>
+      <svg class="c" style="--skin:#e8b796;--k:1.5;--y:0.07" viewBox="0 -134 200 330"><use href="#c2"/></svg>
+      <svg class="c" style="--k:1;--y:0.20" viewBox="0 -134 200 330"><use href="#c6"/></svg>
+      <svg class="c" style="--k:1.02;--y:0.22" viewBox="0 -134 200 330"><use href="#c4"/></svg>
+      <svg class="c" style="--skin:#fff;--k:0.86;--y:-.16" viewBox="0 -134 200 330"><use href="#c8"/></svg>
+      <svg class="c" style="--skin:#e2ab84;--k:0.8;--y:0.52" viewBox="0 -134 200 330"><use href="#c7"/></svg>
     </div>
     <svg id="bars" aria-hidden="true"></svg>
     <span class="pull" id="pull" aria-hidden="true">PLEASE DO NOT BEND THE BARS</span>
@@ -637,7 +644,7 @@
         <ins class="lh">MINE TOO.</ins>
         <p>you do not have to say anything. but it may harm your application if you do not mention something you're curious about. anything you do say may be given back to you as feedback.</p>
       </div>
-      <div class="f"><label for="nm">name <small>(or whatever you're going by at the moment)</small></label><input type="text" id="nm" maxlength="26" autocomplete="off" placeholder="allegedly"></div>
+      <div class="f"><label for="nm">name <small>(or whatever you're going by at the moment)</small></label><input type="text" id="nm" maxlength="26" autocomplete="off" enterkeyhint="next" placeholder="allegedly"></div>
       <fieldset class="f"><legend>links <small>(optional. share any work, any things you've done)</small></legend>
         <ul class="crimes" id="crimes"></ul>
       </fieldset>
@@ -663,6 +670,7 @@
 
 <footer class="night" id="night">
   <svg class="sc" viewBox="0 0 1600 940" preserveAspectRatio="xMidYMin slice" aria-hidden="true" id="scene"></svg>
+  <svg class="sc rope" viewBox="0 0 1600 940" preserveAspectRatio="xMidYMin slice" aria-hidden="true" id="rope"></svg>
   <div class="dark" id="dark"></div>
   <div class="foot">
     <p>made by pranshul, that decade<br><span class="sm" style="display:inline-block">a joke. <a href="/morph">the real morphhouse</a> has no bars, and as far as we know no keith.</span></p>
@@ -701,7 +709,7 @@
   showStay();
 
   const slip = $('#slip'), slb = $('#slb'), queue = [];
-  let slipTimer = 0, no = 416;
+  let slipTimer = 0, no = 416, busy = false;
   const REPORTS = {
     bars:  [90, 'damage to the bars. the sign was on the bars.', 'love how physical you\'re being with the space!'],
     run:   [7, 'running on the landing.', 'so much energy in the house today ✶'],
@@ -715,18 +723,22 @@
   // once each a visit, apart from wandering off
   function report(kind, extra) {
     if (kind !== 'away') { if (done.has(kind)) return; done.add(kind); store.set('mh-done', [...done].join(',')); }
-    queue.push([kind, extra]); if (!slip.classList.contains('on')) nextSlip();
+    queue.push([kind, extra]); if (!busy) nextSlip();
   }
   function nextSlip() {
-    const q = queue.shift(); if (!q) return;
+    const q = queue.shift(); busy = !!q; if (!q) return;
     const [d, what, cheer] = REPORTS[q[0]];
     if (stay + d < 1) return nextSlip();
     slb.innerHTML = `<div class="h"><span>${d < 0 ? 'NOTE FOR FILE' : 'NOTICE OF REPORT'}</span><span style="margin-right:22px">No. ${String(++no).padStart(4, '0')}</span></div>
       <div class="w">${esc((what + (q[1] ? ' ' + q[1] : '')).toUpperCase())}</div><div class="a">${d < 0 ? 'MINUS' : 'PLUS'} ${esc(term(Math.abs(d)).toUpperCase())}. L. HADLEY</div><div class="p">${esc(cheer)}</div>`;
+    // not over the running total, while someone's adding theirs up
+    const t = $('.tally').getBoundingClientRect(); slip.classList.toggle('lift', innerWidth <= 960 && t.height > 0 && t.top < innerHeight && t.bottom > innerHeight - 130);
     slip.classList.add('on'); serve(d);
     clearTimeout(slipTimer); slipTimer = setTimeout(closeSlip, 7000);
   }
-  function closeSlip() { clearTimeout(slipTimer); slip.classList.remove('on'); setTimeout(nextSlip, 500); }
+  // busy until the old one has gone: a new one in that half second used to go
+  // up and be written over straight away
+  function closeSlip() { if (!slip.classList.contains('on')) return; clearTimeout(slipTimer); slip.classList.remove('on'); setTimeout(nextSlip, 500); }
   $('#slx').addEventListener('click', closeSlip);
 
   // running on the landing: a lot of page, very fast (not the nav's own jumps)
@@ -751,19 +763,23 @@
   let bars = [], W = 0, H = 0, ptr = { x:-9999, y:0, down:false }, going = 0, held = 0;
   function setBars() {
     W = cage.clientWidth; H = cage.clientHeight;
-    const n = Math.round(W / (W < 700 ? 56 : 118)), gap = W / n;
+    // always a gap each: on a tablet there were more people than gaps, and
+    // barty stood off the edge of the screen
+    const heads = $$('#peek svg').filter(s => { s.style.transform = ''; return s.getBoundingClientRect().width; });
+    const n = Math.max(heads.length + 1, Math.round(W / (W < 641 ? 56 : 118))), gap = W / n;
     bars = Array.from({ length:n }, (_, i) => ({ x:gap * (i + .5), d:0, v:0, y:H / 2 }));
     barsEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    const w = W < 700 ? 7 : 14;
+    const w = gap < 70 ? 7 : gap < 100 ? 11 : 14;
     barsEl.innerHTML = `<rect x="-5" y="-5" width="${W + 10}" height="16" fill="#f7eddc" stroke="#14241c" stroke-width="5"/>` + bars.map(() => `<g fill="none" stroke-linecap="butt"><path stroke="#14241c" stroke-width="${w + 9}"/><path stroke="#f7eddc" stroke-width="${w}"/><path stroke="#fff" stroke-width="${w * .22}" transform="translate(${-w * .22} 0)"/></g>`).join('');
     bars.forEach((b, i) => { b.p = [...barsEl.children[i + 1].children]; });
-    // nobody has a bar down the middle of their face
-    // (each to the nearest gap that's free, leaving enough for those after)
-    const heads = $$('#peek svg').filter(s => { s.style.transform = ''; return s.getBoundingClientRect().width; });
-    let last = 0;
-    heads.map(s => { const r = s.getBoundingClientRect(); return r.left + r.width / 2; }).forEach((c, i) => {
-      last = clamp(Math.round(c / gap), last + 1, Math.max(last + 1, n - heads.length + i));
-      heads[i].style.transform = `translateX(${(last * gap - c).toFixed(1)}px)`; });
+    // Nobody has a bar down the middle of their face. Keith (fourth) has the
+    // middle gap, so he's who you find when you pull the bars apart; the rest
+    // spread out either side, no wider than a crowd would stand.
+    const K = 3, R = heads.length - 1 - K, mid = clamp(Math.round(n / 2), K + 1, n - 1 - R), side = Math.round(700 / gap);
+    const lo = Math.max(1, mid - Math.max(K, side)), hi = Math.min(n - 1, mid + Math.max(R, side));
+    heads.forEach((s, i) => { const r = s.getBoundingClientRect();
+      const k = i === K ? mid : i < K ? lo + Math.round(i * (mid - 1 - lo) / (K - 1)) : mid + 1 + Math.round((i - K - 1) * (hi - mid - 1) / (R - 1));
+      s.style.transform = `translateX(${(k * gap - r.left - r.width / 2).toFixed(1)}px)`; });
     drawBars();
   }
   function drawBars() {
@@ -804,7 +820,8 @@
       for (const s of eyes) {
         const r = s.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || !r.width) continue;
         const dx = ex - (r.left + r.width / 2), dy = ey - r.top, l = Math.hypot(dx, dy) || 1, k = Math.min(1, l / 160) * 3.6;
-        s.style.setProperty('--ex', (dx / l * k).toFixed(1) + 'px'); s.style.setProperty('--ey', (dy / l * k * .8).toFixed(1) + 'px');
+        const a = Math.round(dx / l * k * 2) / 2, b = Math.round(dy / l * k * 1.6) / 2;
+        if (s.ea !== a || s.eb !== b) { s.ea = a; s.eb = b; s.style.setProperty('--ex', a + 'px'); s.style.setProperty('--ey', b + 'px'); }
       }
     });
   }, { passive:true });
@@ -892,19 +909,22 @@
     8: 'he needs feeding at six and six. he\'s very easy.',
   };
   let res = null;
+  // "go" on a phone's keyboard means "next", not "i've done nothing, lock me up"
+  $('#nm').addEventListener('keydown', e => { if (e.key !== 'Enter') return; e.preventDefault(); $('input', list).focus(); });
   form.addEventListener('submit', e => {
     e.preventDefault();
     const p = picked(), name = ($('#nm').value.trim() || 'name withheld').toLowerCase(), d = p.length ? sum(p) : LIFE;
     let h = 2166136261; for (const c of name + p.join()) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
     // the housemates will all put their own names in
-    const us = +Object.keys(CAST).find(k => CAST[k][0] === name) || 0;
+    const first = name.split(/[^\p{L}]+/u).filter(Boolean)[0], us = +Object.keys(CAST).find(k => CAST[k][0] === first) || 0;
     const mate = us ? (us === 2 ? 8 : 2) : p.includes(0) ? 3 : p.includes(4) ? 5 : p.includes(5) ? 6 : p.includes(6) ? 4 : p.includes(8) ? 7 : [2, 3, 4, 5, 6, 8][h % 6];
-    const verdict = us ? `THIS ONE'S ALREADY OURS. PUT ${name.toUpperCase()} BACK.` : d >= LIFE ? 'NOBODY\'S DONE NOTHING, LOVE.' : d > 25 * YEAR ? 'BRING A COAT.' : d < YEAR ? 'YOU\'LL BE OUT BEFORE THE PORRIDGE SETS.' : 'TOP BUNK\'S TAKEN. DON\'T ASK KEITH ABOUT IT.';
+    const verdict = us ? `THIS ONE'S ALREADY OURS. PUT ${first.toUpperCase()} BACK.` : d >= LIFE ? 'NOBODY\'S DONE NOTHING, LOVE.' : d > 25 * YEAR ? 'BRING A COAT.' : d < YEAR ? 'YOU\'LL BE OUT BEFORE THE PORRIDGE SETS.' : 'TOP BUNK\'S TAKEN. DON\'T ASK KEITH ABOUT IT.';
     res = { name, p, d, mate, h, us, no:1000 + h % 8999, verdict };
-    $('#oh').textContent = us ? `${name}!! you live here` : `congratulations, ${name}!!`;
+    $('#oh').textContent = us ? `${first}!! you live here` : `congratulations, ${name}!!`;
     $('#op').textContent = us ? `but it means so much that you'd apply again. we've added ${d >= LIFE ? 'the rest of your life' : term(d)} to what you've already got.` : d >= LIFE ? 'you didn\'t tick anything, which is so refreshing. we\'d love to have you for life.' : `we read every application, and yours really stood out. we'd love to have you for ${term(d)}. it's a bit longer than you asked for, but it felt right.`;
     $('#oc').textContent = us && us !== 2 ? 'keith says you can have your bunk back but he\'s kept the pillow.' : `you'll be sharing with ${CAST[mate][0]}. ${MATES[mate]}`;
     $('#ol').textContent = verdict;
+    $('#share').textContent = 'send it to your solicitor';
     $('#ask').hidden = true; $('#out').hidden = false; serve(d);
     card(res); $('#oh').focus({ preventScroll:true });
     $('#inside').scrollIntoView({ behavior:calm ? 'auto' : 'smooth' }); jumped = performance.now();
@@ -985,20 +1005,26 @@
   /* ------------------------------------------------ outside, at night. three totes short */
   const TOTES = [['#fffaf3', 'SUPPORT|YOUR LOCAL|BOOKSHOP'], ['#ff91af', 'a festival|of ideas'], ['#f9e98a', 'READING IS|A RIOT'], ['#a9b8ff', 'UNCONF|2019']];
   const tote = (i, x, y) => { const [col, t] = TOTES[i]; return `<g transform="translate(${x} ${y}) rotate(${i % 2 ? 4 : -4})"><path d="M-9 -14C-4 -4 4 -4 9 -14M-20 8C-14 -10 -4 -14 0 -8C4 -14 14 -10 20 8" fill="none" stroke-width="7"/><path d="M-26 6L-31 58C-24 66 -10 62 -6 74H6C10 62 24 66 31 58L26 6Z" fill="${col}"/>${t.split('|').map((l, k) => `<text x="0" y="${24 + k * 11}" text-anchor="middle" fill="#14241c" stroke="none" style="font:700 10.5px 'Barlow Condensed',sans-serif">${l}</text>`).join('')}</g>`; };
-  let bricks = ''; for (let y = 0; y < 830; y += 34) for (let x = (y / 34 % 2) * 46 - 46; x < 1600; x += 92) bricks += `M${x} ${y}h92v34h-92z`;
+  let bricks = ''; for (let y = 0; y < 830; y += 34) for (let x = (y / 34 % 2) * 46 - 1242; x < 2800; x += 92) bricks += `M${x} ${y}h92v34h-92z`;
   const win = (x, on) => `<g transform="translate(${x} 90)"><rect x="-62" y="-6" width="124" height="112" fill="#f7eddc"/><rect x="-50" y="6" width="100" height="88" fill="${on ? '#f9e98a' : '#2a3b34'}"/>${on ? '' : '<path d="M-26 6V94M0 6V94M26 6V94" stroke="#f7eddc" stroke-width="8"/>'}</g>`;
-  $('#scene').innerHTML = `<g class="c"><rect x="-10" y="-10" width="1620" height="850" fill="#d98a9c"/><path d="${bricks}" fill="none" stroke="#b96d80" stroke-width="3"/>${[176, 384, 592, 1008, 1216, 1424].map(x => win(x)).join('')}${win(800, 1)}
+  $('#scene').innerHTML = `<g class="c"><rect x="-1250" y="-10" width="4100" height="850" fill="#d98a9c"/><path d="${bricks}" fill="none" stroke="#b96d80" stroke-width="3"/>${[-864, -656, -448, -240, -32, 176, 384, 592, 1008, 1216, 1424, 1632, 1840, 2048, 2256, 2464].map(x => win(x)).join('')}${win(800, 1)}
     <svg x="752" y="88" width="96" height="96" viewBox="20 -116 160 160" style="--skin:#e8b796;overflow:hidden"><use href="#legs"/><use href="#torso"/><use href="#h-keith"/></svg>
     <g transform="translate(0 20)"><path d="M772 76C758 110 758 130 774 164M826 76C844 110 844 130 826 164" fill="none" stroke-width="13"/><path d="M772 76C758 110 758 130 774 164M826 76C844 110 844 130 826 164" fill="none" stroke="#f7eddc" stroke-width="6"/></g>
     <rect x="734" y="184" width="132" height="14" fill="#f7eddc"/>
-    <rect x="-10" y="830" width="1620" height="300" fill="#2d7a5e"/><path d="M0 830H1600" fill="none" stroke-width="8"/>
-    <g class="rope">${TOTES.map((_, i) => tote(i, 800, 212 + i * 76)).join('')}
+    <rect x="-1250" y="830" width="4100" height="300" fill="#2d7a5e"/><path d="M-1250 830H2850" fill="none" stroke-width="8"/>
+    <path d="M800 738V822" stroke="#fffaf3" stroke-width="4" fill="none" stroke-dasharray="3 9"/></g>
+    <g transform="translate(818 772) rotate(-4)"><text fill="#1a2fa8" style="font:40px 'Covered By Your Grace',cursive">3 TOTES<tspan x="0" dy="36">SHORT.</tspan></text></g>`;
+  $('#rope').innerHTML = `<g class="c">${TOTES.map((_, i) => tote(i, 800, 212 + i * 76)).join('')}
       <g transform="translate(754 562) scale(.46)" style="--skin:#e2ab84" id="hang"><path d="M50 46C24 20 40 -60 78 -96L96 -86C74 -50 62 0 66 40ZM150 46C176 20 160 -60 122 -96L104 -86C126 -50 138 0 134 40Z" fill="var(--top)"/><path d="M80 -110h40v26h-40z" fill="var(--skin)"/><use href="#neck"/><use href="#legs"/><use href="#torso"/><use href="#h-barty"/><text class="bn dk" x="100" y="128">7</text></g>
       <g class="say"><path d="M848 500h122v48h-98l-22 18z" fill="#fffaf3"/><text x="909" y="532" text-anchor="middle" fill="#14241c" stroke="none" style="font:italic 600 26px 'Playfair Display',serif">evening.</text></g>
-    </g>
-    <g stroke="#fffaf3" stroke-width="4" fill="none" stroke-dasharray="3 9"><path d="M800 738V822"/></g></g>
-    <g transform="translate(818 772) rotate(-4)"><text fill="#1a2fa8" style="font:40px 'Covered By Your Grace',cursive">3 TOTES<tspan x="0" dy="36">SHORT.</tspan></text></g>`;
-  const night = $('#night'), hang = $('#hang');
+    </g>`;
+  const night = $('#night'), hang = $('#hang'), dark = $('#dark');
+  // the rope swings from the windowsill, wherever that is at this size
+  // (a wide screen shows more wall, rather than a bigger one with barty off the bottom)
+  const hook = () => { const w = Math.max(1600, innerWidth), box = `${(1600 - w) / 2} 0 ${w} 940`;
+    $('#scene').setAttribute('viewBox', box); $('#rope').setAttribute('viewBox', box);
+    night.style.setProperty('--oy', 196 * Math.max(1, night.clientHeight / 940) + 'px'); };
+  hook(); addEventListener('resize', hook);
   let lr = 150, lx = 0, ly = 0, tx = 0, ty = 0, mouseAt = -1e9, on = false, nraf = 0;
   const aimLight = e => { const r = night.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; mouseAt = performance.now(); };
   night.addEventListener('pointermove', aimLight); night.addEventListener('pointerdown', aimLight);
@@ -1007,10 +1033,9 @@
     if (t - mouseAt > 3500) { const s = t / 1000; tx = r.width / 2 + Math.sin(s * .55) * Math.min(420, r.width * .44); ty = 440 + Math.sin(s * .83 + 1) * 300; }
     if (calm && t - mouseAt > 3500) { tx = r.width / 2 + 30; ty = 650; }
     lx += (tx - lx) * .09; ly += (ty - ly) * .09; lr += ((night.classList.contains('seen') ? 235 : 150) - lr) * .08;
-    night.style.setProperty('--lr', lr.toFixed(1) + 'px');
-    night.style.setProperty('--lx', lx.toFixed(1) + 'px'); night.style.setProperty('--ly', ly.toFixed(1) + 'px');
+    dark.style.transform = `translate(${lx.toFixed(1)}px, ${ly.toFixed(1)}px) scale(${(lr / 150).toFixed(3)})`;
     const b = hang.getBoundingClientRect(), hit = Math.hypot(b.left + b.width / 2 - r.left - lx, b.top + b.height * .4 - r.top - ly) < 120;
-    if (hit !== night.classList.contains('seen')) { night.classList.toggle('seen', hit); if (hit && t - mouseAt < 3500) report('barty'); }
+    if (hit !== night.classList.contains('seen')) { night.classList.toggle('seen', hit); if (hit && t - mouseAt < 3500) setTimeout(report, 2600, 'barty'); }
     nraf = on ? requestAnimationFrame(beam) : 0;
   }
   new IntersectionObserver(es => { on = es[0].isIntersecting; if (on && !nraf) nraf = requestAnimationFrame(beam); }).observe(night);
